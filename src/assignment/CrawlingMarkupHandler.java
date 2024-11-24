@@ -2,6 +2,8 @@ package assignment;
 
 import java.util.*;
 import java.net.*;
+import java.util.regex.Pattern;
+
 import org.attoparser.simple.*;
 
 /**
@@ -11,8 +13,14 @@ import org.attoparser.simple.*;
  * TODO: Implement this!
  */
 public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
+    private ArrayList<String> words;
+    private Stack<String> stack;
+    private HashSet<URL> newurls = new HashSet<>();
 
-    public CrawlingMarkupHandler() {}
+    public CrawlingMarkupHandler() {
+        words = new ArrayList<>();
+        stack = new Stack<>();
+    }
 
     /**
     * This method returns the complete index that has been crawled thus far when called.
@@ -28,7 +36,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     */
     public List<URL> newURLs() {
         // TODO: Implement this!
-        return new LinkedList<URL>();
+        LinkedList<URL> urls = new LinkedList<>();
+        urls.addAll(newurls);
+        newurls = new HashSet<>();
+        return urls;
     }
 
     /**
@@ -48,8 +59,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * @param col             the column of the document where parsing starts
     */
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
-        // TODO: Implement this.
-        System.out.println("Start of document");
+        words.clear();
+        stack.clear();
     }
 
     /**
@@ -63,6 +74,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
         // TODO: Implement this.
         System.out.println("End of document");
+
+
     }
 
     /**
@@ -75,6 +88,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
         // TODO: Implement this.
         System.out.println("Start element: " + elementName);
+
+        stack.push(elementName);
+
+
     }
 
     /**
@@ -86,6 +103,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleCloseElement(String elementName, int line, int col) {
         // TODO: Implement this.
         System.out.println("End element:   " + elementName);
+
+        if (!stack.isEmpty() && stack.peek().equals(elementName)) {
+            stack.pop();
+        } else {
+            System.err.println("unmatched closing tag");
+        }
+
+
     }
 
     /**
@@ -118,11 +143,47 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     System.out.print("\\t");
                     break;
                 default:
-                    System.out.print(ch[i]);
                     break;
             }
         }
 
         System.out.print("\"\n");
+
+
+
+
+        StringBuilder sb = new StringBuilder();
+
+        for(int i = start; i < start + length; i++) {
+            if (Character.isWhitespace(ch[i])) {
+                if(sb.length() == 0) continue;
+                addWord(sb);
+            }
+            else if (Pattern.matches("\\p{Punct}", "" + ch[i])) {
+                if (i == start + length - 1) {
+                    if (sb.length() == 0) continue;
+                    addWord(sb);
+                }
+                else {
+                    if (Character.isWhitespace(ch[i + 1])) {
+                        if (sb.length() == 0) continue;
+                        addWord(sb);
+                    }
+                    else sb.append(ch[i]);
+                }
+            }
+            else {
+                sb.append(ch[i]);
+            }
+        }
+
+        if (sb.length() > 0) {
+            words.add(sb.toString());
+        }
+    }
+
+    private void addWord(StringBuilder sb) {
+        words.add(sb.toString());
+        sb = new StringBuilder();
     }
 }
