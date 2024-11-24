@@ -9,25 +9,27 @@ import org.attoparser.simple.*;
 /**
  * A markup handler which is called by the Attoparser markup parser as it parses the input;
  * responsible for building the actual web index.
- *
- * TODO: Implement this!
  */
 public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private ArrayList<String> words;
     private Stack<String> stack;
-    private HashSet<URL> newurls = new HashSet<>();
+    private WebIndex index;
+    private HashSet<URL> newURLs;
+    private URL url;
+    private ArrayList<String> allPictures;
+
 
     public CrawlingMarkupHandler() {
         words = new ArrayList<>();
         stack = new Stack<>();
+        index = new WebIndex();
     }
 
     /**
     * This method returns the complete index that has been crawled thus far when called.
     */
     public Index getIndex() {
-        // TODO: Implement this!
-        return new WebIndex();
+        return index;
     }
 
     /**
@@ -35,10 +37,11 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * should be cleared.
     */
     public List<URL> newURLs() {
-        // TODO: Implement this!
         LinkedList<URL> urls = new LinkedList<>();
-        urls.addAll(newurls);
-        newurls = new HashSet<>();
+        for (URL u : newURLs) {
+            urls.add(u);
+        }
+        newURLs.clear();
         return urls;
     }
 
@@ -72,9 +75,11 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * @param col             the column of the document where the parsing ends
     */
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
-        // TODO: Implement this.
         System.out.println("End of document");
-
+        for (String word : words) {
+            word = word.toLowerCase();
+        }
+        index.webText.put(url, words);
 
     }
 
@@ -86,8 +91,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * @param col         the column in the document where this element appears
     */
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-        // TODO: Implement this.
         System.out.println("Start element: " + elementName);
+
 
         stack.push(elementName);
 
@@ -101,7 +106,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * @param col         the column in the document where this element appears.
     */
     public void handleCloseElement(String elementName, int line, int col) {
-        // TODO: Implement this.
         System.out.println("End element:   " + elementName);
 
         if (!stack.isEmpty() && stack.peek().equals(elementName)) {
@@ -109,8 +113,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         } else {
             System.err.println("unmatched closing tag");
         }
-
-
     }
 
     /**
@@ -122,7 +124,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     * @param length  number of characters in ch
     */
     public void handleText(char ch[], int start, int length, int line, int col) {
-        // TODO: Implement this.
         System.out.print("Characters:    \"");
 
         for(int i = start; i < start + length; i++) {
@@ -150,8 +151,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         System.out.print("\"\n");
 
 
-
-
         StringBuilder sb = new StringBuilder();
 
         for(int i = start; i < start + length; i++) {
@@ -159,7 +158,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                 if(sb.length() == 0) continue;
                 addWord(sb);
             }
-            else if (Pattern.matches("\\p{Punct}", "" + ch[i])) {
+            else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) {
                 if (i == start + length - 1) {
                     if (sb.length() == 0) continue;
                     addWord(sb);
@@ -186,4 +185,5 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         words.add(sb.toString());
         sb = new StringBuilder();
     }
+
 }
