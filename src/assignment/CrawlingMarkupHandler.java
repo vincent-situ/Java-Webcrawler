@@ -11,11 +11,15 @@ import org.attoparser.simple.*;
  * responsible for building the actual web index.
  */
 public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
-    private ArrayList<String> words;
-    private Stack<String> stack;
+    // Global variables for all websites
     private WebIndex index;
     private HashSet<URL> newURLs;
+
+    // Instance variables for an individual website
+    private Stack<String> stack;
     private URL url;
+    private HashSet<URL> currentFoundURLS;
+    private ArrayList<String> words;
     private ArrayList<String> allPictures;
 
 
@@ -64,6 +68,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
         words.clear();
         stack.clear();
+        allPictures.clear();
+        currentFoundURLS.clear();
     }
 
     /**
@@ -79,7 +85,15 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         for (String word : words) {
             word = word.toLowerCase();
         }
-        index.webText.put(url, words);
+
+        url = WebCrawler.getLastUrl(); // ** just added so url can be added
+        // index.webText.put(url, words); // ** this method is called once per url. So I believe we need to make a WebIndex with all the gathered information,
+        // ** store all the urls, words, pictures, etc into that into that, then clear all the data gathered in this class in this DocumentEnd method
+        PageInformation documentInformation = new PageInformation(currentFoundURLS,words,allPictures);
+        index.addPage(documentInformation);
+
+
+
 
     }
 
@@ -96,6 +110,37 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         stack.push(elementName);
 
+        for (String key : attributes.keySet()) { //** adds new urls found
+            String value = attributes.get(key);
+
+            if (key.equals("href"))
+            {
+                try {
+                    newURLs.add(new URL(value));
+                    currentFoundURLS.add(new URL(value));
+                } catch (MalformedURLException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            // ** can add more if else to check other attributes if necessary later
+        }
+
+        // ** Checking for images
+        if (elementName.equals("img"))
+        {
+            allPictures.add(attributes.get("src"));
+
+            // ** Alternate words to the image if not loaded on website properly. I think this can be treated as extra words
+            if (attributes.get("alt") != null)
+            {
+                String[] altWords = attributes.get("alt").split(" ");
+                for (String singleWord : altWords)
+                {
+                    words.add(singleWord);
+                }
+            }
+        }
 
     }
 
@@ -111,7 +156,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         if (!stack.isEmpty() && stack.peek().equals(elementName)) {
             stack.pop();
         } else {
-            System.err.println("unmatched closing tag");
+            System.err.println("unmatched closing tag"); //** this should never happen because the spec says single tags still call open and close 
         }
     }
 
@@ -158,7 +203,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                 if(sb.length() == 0) continue;
                 addWord(sb);
             }
-            else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) {
+            else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) { //** not exactly sure what this pattern does but looks cool
                 if (i == start + length - 1) {
                     if (sb.length() == 0) continue;
                     addWord(sb);

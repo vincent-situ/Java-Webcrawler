@@ -16,11 +16,31 @@ public class WebIndex extends Index {
      * Needed for Serialization (provided by Index) - don't remove this!
      */
     private static final long serialVersionUID = 1L;
-    public HashMap<URL, ArrayList<String>> webText;
+
+
+
+    
+    private HashMap<URL, ArrayList<String>> webText; // this should be assigned to the pageinformation, so prob delete this
+    // ** data of a singular web index
+    private ArrayList<PageInformation> pagesFound;
+
+
+
 
     public WebIndex() {
         webText = new HashMap<>();
+
+        pagesFound = new ArrayList<>();
     }
+
+
+    public void addPage(PageInformation newPage)
+    {
+        pagesFound.add(newPage);
+    }
+
+
+
 
     // TODO: Implement all of this! You may choose your own data structures an internal APIs.
     // You should not need to worry about serialization (just make any other data structures you use

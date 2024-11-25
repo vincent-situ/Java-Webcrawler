@@ -16,6 +16,8 @@ public class WebCrawler {
     * The WebCrawler's main method starts crawling a set of pages.  You can change this method as
     * you see fit, as long as it takes URLs as inputs and saves an Index at "index.db".
     */
+    private static URL lastUrl; //** for CrawlingMarkupHandler to access
+
     public static void main(String[] args) {
         // Basic usage information
         if (args.length == 0) {
@@ -25,6 +27,10 @@ public class WebCrawler {
 
         // We'll throw all of the args into a queue for processing.
         Queue<URL> remaining = new LinkedList<>();
+
+
+
+
         for (String url : args) {
             try {
                 remaining.add(new URL(url));
@@ -40,8 +46,10 @@ public class WebCrawler {
 
         // Try to start crawling, adding new URLS as we see them.
         try {
-            while (!remaining.isEmpty()) {
+            while (!remaining.isEmpty()) { //** okay maybe add a counter here just in case theres like 10-100k+ websites and we need to stop it
                 // Parse the next URL's page
+
+                lastUrl = remaining.peek(); //**
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
 
                 // Add any new URLs
@@ -55,5 +63,11 @@ public class WebCrawler {
             e.printStackTrace();
             System.exit(1);
         }
+    }
+
+
+    public static URL getLastUrl() //**
+    {
+        return lastUrl;
     }
 }

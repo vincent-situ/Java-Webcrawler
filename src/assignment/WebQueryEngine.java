@@ -17,6 +17,11 @@ public class WebQueryEngine {
      */
     public static WebQueryEngine fromIndex(WebIndex index) {
         // TODO: Implement this!
+
+
+
+
+
         return new WebQueryEngine();
     }
 
@@ -28,6 +33,11 @@ public class WebQueryEngine {
      */
     public Collection<Page> query(String query) {
         // TODO: Implement this!
+
+
+
+
+        
         return new LinkedList<>();
     }
 }

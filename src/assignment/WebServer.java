@@ -11,7 +11,7 @@ import java.text.*;
  *
  * Run this file to run the actual web-server.
  */
-public class WebServer { // phone died oops
+public class WebServer {
 
   /**
    * main method to start a server.
