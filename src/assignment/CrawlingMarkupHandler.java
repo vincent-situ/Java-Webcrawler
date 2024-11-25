@@ -87,13 +87,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         }
 
         url = WebCrawler.getLastUrl(); // ** just added so url can be added
-        // index.webText.put(url, words); // ** this method is called once per url. So I believe we need to make a WebIndex with all the gathered information,
+        // ** need to make a WebIndex with all the gathered information,
         // ** store all the urls, words, pictures, etc into that into that, then clear all the data gathered in this class in this DocumentEnd method
         PageInformation documentInformation = new PageInformation(currentFoundURLS,words,allPictures);
         index.addPage(documentInformation);
 
-
-
+        currentFoundURLS.clear();
+        words.clear();
+        allPictures.clear();
 
     }
 
@@ -106,7 +107,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     */
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
         System.out.println("Start element: " + elementName);
-
 
         stack.push(elementName);
 
@@ -171,9 +171,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleText(char ch[], int start, int length, int line, int col) {
         System.out.print("Characters:    \"");
 
-        for(int i = start; i < start + length; i++) {
+        for (int i = start; i < start + length; i++) {
             // Instead of printing raw whitespace, we're escaping it
-            switch(ch[i]) {
+            switch (ch[i]) {
                 case '\\':
                     System.out.print("\\\\");
                     break;
@@ -181,7 +181,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     System.out.print("\\\"");
                     break;
                 case '\n':
-                    System.out.print("\\n");;
+                    System.out.print("\\n");
+                    ;
                 case '\r':
                     System.out.print("\\r");
                     break;
@@ -198,25 +199,32 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         StringBuilder sb = new StringBuilder();
 
-        for(int i = start; i < start + length; i++) {
-            if (Character.isWhitespace(ch[i])) {
-                if(sb.length() == 0) continue;
-                addWord(sb);
+        for (int i = start; i < start + length; i++) {
+            if (sb.toString().equals("&nbsp") && ch[i] == ';') {
+                sb = new StringBuilder();
+                continue;
             }
-            else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) { //** not exactly sure what this pattern does but looks cool
+            if (Character.isWhitespace(ch[i])) {
+                if (sb.length() == 0) continue;
+                String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
+                words.add(str);
+                sb = new StringBuilder();
+
+            } else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) { //** not exactly sure what this pattern does but looks cool
                 if (i == start + length - 1) {
                     if (sb.length() == 0) continue;
-                    addWord(sb);
-                }
-                else {
+                    String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
+                    words.add(str);
+                    sb = new StringBuilder();
+                } else {
                     if (Character.isWhitespace(ch[i + 1])) {
                         if (sb.length() == 0) continue;
-                        addWord(sb);
-                    }
-                    else sb.append(ch[i]);
+                        String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
+                        words.add(str);
+                        sb = new StringBuilder();
+                    } else sb.append(ch[i]);
                 }
-            }
-            else {
+            } else {
                 sb.append(ch[i]);
             }
         }
@@ -225,10 +233,4 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             words.add(sb.toString());
         }
     }
-
-    private void addWord(StringBuilder sb) {
-        words.add(sb.toString());
-        sb = new StringBuilder();
-    }
-
 }

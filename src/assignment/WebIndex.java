@@ -16,20 +16,10 @@ public class WebIndex extends Index {
      * Needed for Serialization (provided by Index) - don't remove this!
      */
     private static final long serialVersionUID = 1L;
-
-
-
-    
-    private HashMap<URL, ArrayList<String>> webText; // this should be assigned to the pageinformation, so prob delete this
-    // ** data of a singular web index
     private ArrayList<PageInformation> pagesFound;
 
 
-
-
     public WebIndex() {
-        webText = new HashMap<>();
-
         pagesFound = new ArrayList<>();
     }
 
@@ -37,6 +27,10 @@ public class WebIndex extends Index {
     public void addPage(PageInformation newPage)
     {
         pagesFound.add(newPage);
+    }
+
+    public ArrayList<PageInformation> getPages() {
+        return pagesFound;
     }
 
 

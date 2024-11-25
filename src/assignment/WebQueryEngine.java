@@ -9,6 +9,8 @@ import java.util.*;
  * TODO: Implement this!
  */
 public class WebQueryEngine {
+
+    private WebIndex idx;
     /**
      * Returns a WebQueryEngine that uses the given Index to constructe answers to queries.
      *
@@ -17,12 +19,9 @@ public class WebQueryEngine {
      */
     public static WebQueryEngine fromIndex(WebIndex index) {
         // TODO: Implement this!
-
-
-
-
-
-        return new WebQueryEngine();
+        WebQueryEngine engine = new WebQueryEngine();
+        engine.idx = index;
+        return engine;
     }
 
     /**
@@ -34,10 +33,66 @@ public class WebQueryEngine {
     public Collection<Page> query(String query) {
         // TODO: Implement this!
 
+        LinkedList<Page> urls = new LinkedList<>();
 
+        query = query.trim();
+        String tokens[] = query.split("\\s+");
+        StringBuilder sb = new StringBuilder();
 
+        for (int i = 0; i < tokens.length-1; i++) {
+            sb.append(tokens[i]);
+            if (!isOperator(tokens[i].charAt(tokens[i].length()-1)) &&
+                    !isOperator(tokens[i+1].charAt(0))){
+                sb.append(" ");
+            }
+        }
+        sb.append(tokens[tokens.length-1]);
+
+        if(query.isEmpty()) { //if query empty, return all or return none?
+            for(PageInformation info: idx.getPages()){
+                for (URL u: info.getCurrentFoundURLS()) {
+                    urls.add(new Page(u));
+                }
+            }
+            return urls;
+        }
+
+        boolean noWords = true;
+        for (int i = 0; i < sb.length(); i++) {
+            if(!isOperator(sb.charAt(i))){
+                noWords = false;
+                break;
+            }
+        }
+
+        if(noWords){ //if query only contains operators (no words) reutrn all or return none?
+            for(PageInformation info: idx.getPages()){
+                for (URL u: info.getCurrentFoundURLS()) {
+                    urls.add(new Page(u));
+                }
+            }
+            return urls;
+        }
+
+        // add implicit ands
+        //negative queries
+        //parse tree
 
         
-        return new LinkedList<>();
+        return urls;
+    }
+
+    private boolean isOperator(char c){
+        if (c == '(' || c == ')' || c == '!' || c == '&' || c == '|') {
+            return true;
+        }
+        return false;
+    }
+
+    private boolean containsWord(URL url, String word){
+        // get pageinformation of url
+        // if words.contains(word) return true
+
+        return false;
     }
 }
