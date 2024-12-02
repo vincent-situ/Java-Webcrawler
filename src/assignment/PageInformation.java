@@ -3,15 +3,16 @@ package assignment;
 import java.io.*;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 
 public class PageInformation implements Serializable{
     private HashSet<URL> currentFoundURLS;
-    private ArrayList<String> words;
+    private HashMap<String,Double> words;
     private ArrayList<String> allPictures;
     private int relevancyScore;
 
-    public PageInformation(HashSet<URL> currentFoundURLS, ArrayList<String> words, ArrayList<String> allPictures) {
+    public PageInformation(HashSet<URL> currentFoundURLS, HashMap<String,Double> words, ArrayList<String> allPictures) {
         this.currentFoundURLS = currentFoundURLS;
         this.words = words;
         this.allPictures = allPictures;
@@ -21,14 +22,13 @@ public class PageInformation implements Serializable{
          relevancyScore += currentFoundURLS.size();
          relevancyScore += words.size(); // check for relevant words later
          relevancyScore += allPictures.size(); // check relevant pictures later
-
     }
 
     public HashSet<URL> getCurrentFoundURLS() {
         return currentFoundURLS;
     }
 
-    public ArrayList<String> getWords() {
+    public HashMap<String,Double> getWords() {
         return words;
     }
 
@@ -48,7 +48,7 @@ public class PageInformation implements Serializable{
         this.currentFoundURLS = currentFoundURLS;
     }
 
-    public void setWords(ArrayList<String> words) {
+    public void setWords(HashMap<String,Double> words) {
         this.words = words;
     }
 

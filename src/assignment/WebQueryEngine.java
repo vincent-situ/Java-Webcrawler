@@ -24,6 +24,8 @@ public class WebQueryEngine {
         return engine;
     }
 
+
+
     /**
      * Returns a Collection of URLs (as Strings) of web pages satisfying the query expression.
      *
@@ -36,50 +38,175 @@ public class WebQueryEngine {
         LinkedList<Page> urls = new LinkedList<>();
 
         query = query.trim();
-        String tokens[] = query.split("\\s+");
-        StringBuilder sb = new StringBuilder();
 
-        for (int i = 0; i < tokens.length-1; i++) {
-            sb.append(tokens[i]);
-            if (!isOperator(tokens[i].charAt(tokens[i].length()-1)) &&
-                    !isOperator(tokens[i+1].charAt(0))){
-                sb.append(" ");
-            }
+        if(query.isEmpty()) {
+            return new LinkedList<>();
         }
-        sb.append(tokens[tokens.length-1]);
 
-        if(query.isEmpty()) { //if query empty, return all or return none?
-            for(PageInformation info: idx.getPages()){
-                for (URL u: info.getCurrentFoundURLS()) {
-                    urls.add(new Page(u));
-                }
-            }
-            return urls;
-        }
+        // search using operators allowed?
+        // "("
+        // (
 
         boolean noWords = true;
-        for (int i = 0; i < sb.length(); i++) {
-            if(!isOperator(sb.charAt(i))){
+        for (int i = 0; i < query.length(); i++) {
+            if(!isOperator(query.charAt(i))){
                 noWords = false;
                 break;
             }
         }
 
-        if(noWords){ //if query only contains operators (no words) reutrn all or return none?
-            for(PageInformation info: idx.getPages()){
-                for (URL u: info.getCurrentFoundURLS()) {
-                    urls.add(new Page(u));
-                }
-            }
-            return urls;
+        if(noWords){
+            return new LinkedList<>();
         }
 
-        // add implicit ands
-        //negative queries
-        //parse tree
+        if (!hasMatchingParentheses(query)) {
+            return new LinkedList<>();
+        }
 
-        
+        //add implicit ands between words without operators in between
+
+        StringBuilder sb = new StringBuilder();
+        sb.append(sb.toString().charAt(0));
+        boolean inQuotes = sb.charAt(0) == '"';
+        boolean twoWords = false;
+        for (int i = 1; i < query.length(); i++) {
+            if (query.charAt(i - 1) == ')' && query.charAt(i) == '(') {
+                sb.append("&");
+            }
+
+            if (!inQuotes) {
+                if (query.charAt(i - 1) == '"' && (query.charAt(i) == '(' || !isOperator(query.charAt(i)))) {
+                    sb.append("&");
+                }
+
+                if (query.charAt(i) == '"' && (query.charAt(i - 1) == ')' || !isOperator(query.charAt(i - 1)))) {
+                    sb.append("&");
+                }
+
+                if (!isOperator(query.charAt(i - 1)) && query.charAt(i) == '(') {
+                    sb.append("&");
+                }
+
+                if (!isOperator(query.charAt(i)) && query.charAt(i - 1) == ')') {
+                    sb.append("&");
+                }
+
+                if (query.charAt(i - 1) == ')' && query.charAt(i) == '!') {
+                    sb.append("&");
+                }
+
+                if (query.charAt(i - 1) == '"' && query.charAt(i) == '!') {
+                    sb.append("&");
+                }
+
+                if (!isOperator(query.charAt(i - 1)) && query.charAt(i) == '!') {
+                    sb.append("&");
+                }
+
+                if (query.charAt(i - 1) == '"' && query.charAt(i) == '"') {
+                    sb.append("&");
+                }
+
+                if (query.charAt(i) == ' ') {
+                    sb.append("&");
+                    twoWords = true;
+                }
+            }
+
+            if (!twoWords) {
+                sb.append(query.charAt(i));
+            }
+            twoWords = false;
+            if (query.charAt(i) == '"') {
+                inQuotes = !inQuotes;
+            }
+        }
+
+//        String tokens[] = sb.toString().split("\\s+");
+
+        String regex = "\\s+|[&|!()]|\"[^\"]*\"|[^&|!()\\s\"]+";
+        String[] tokens = sb.toString().split(regex);
+
+
+
+        TreeNode root = parseQuery(tokens);
+
+
+
         return urls;
+    }
+
+    private TreeNode parseQuery(String[] tokens) {
+        List<String> output = new ArrayList<>();
+        Stack<String> operators = new Stack<>();
+
+        for (int i = 0; i < tokens.length; i++) {
+            switch (tokens[i]) {
+                case "&":
+                case "|":
+                case "!":
+                    while (!operators.empty() && operators.peek().equals("!")) {
+                        output.add(operators.pop());
+                    }
+                    operators.push(tokens[i]);
+                    break;
+                case "(":
+                    operators.push(tokens[i]);
+                    break;
+                case ")":  // "cheese mice and cats" & ("cat" ! "cats")
+                    // ("cats")
+                    while (!operators.empty() && operators.peek().equals("(")) {
+                        output.add(operators.pop());
+                    }
+                    if (!operators.empty()) {
+                        operators.pop();
+                    }
+                    break;
+                default:
+                    output.add(tokens[i]);
+            }
+        }
+        while (!operators.empty()) {
+            if (operators.peek().equals("(")) {
+                operators.pop();
+                continue;
+            }
+            output.add(operators.pop());
+        }
+
+        return buildTree(output);
+    }
+
+    private TreeNode buildTree(List<String> postfix) {
+        Stack<TreeNode> stack = new Stack<>();
+
+        for (String token : postfix) {
+            if (token.matches("[A-Za-z0-9]+")) { //assume tokens are alphanumeric for now, if not: use/change isOperator
+                stack.push(new TreeNode(token));
+            } else {
+                TreeNode right = stack.pop();
+                TreeNode left = stack.pop();
+                TreeNode node = new TreeNode(token);
+                node.left = left;
+                node.right = right;
+                stack.push(node);
+            }
+        }
+
+        return stack.pop();
+    }
+
+    private boolean hasMatchingParentheses(String query) {
+        int count = 0;
+        for (int i = 0; i < query.length(); i++) {
+            if (query.charAt(i) == '(') {
+                count++;
+            }
+            if (query.charAt(i) == ')') {
+                count--;
+            }
+        }
+        return count == 0;
     }
 
     private boolean isOperator(char c){

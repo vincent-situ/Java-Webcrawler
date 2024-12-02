@@ -16,22 +16,28 @@ public class WebIndex extends Index {
      * Needed for Serialization (provided by Index) - don't remove this!
      */
     private static final long serialVersionUID = 1L;
-    private ArrayList<PageInformation> pagesFound;
+    //private ArrayList<PageInformation> pagesFound;
+
+
+
+    private HashMap<String, PriorityQueue<PageInformation>> allWordsCrawled;
 
 
     public WebIndex() {
-        pagesFound = new ArrayList<>();
+        //pagesFound = new ArrayList<>();
     }
 
-
-    public void addPage(PageInformation newPage)
+    public void setAllWordsCrawled(HashMap<String, PriorityQueue<PageInformation>> allWords)
     {
-        pagesFound.add(newPage);
+        allWordsCrawled = allWords;
     }
 
-    public ArrayList<PageInformation> getPages() {
-        return pagesFound;
-    }
+//    public ArrayList<PageInformation> getPages() {
+//
+//
+//
+//        //return pagesFound;
+//    }
 
 
 

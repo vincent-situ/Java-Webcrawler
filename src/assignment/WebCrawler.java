@@ -46,6 +46,8 @@ public class WebCrawler {
 
         // Try to start crawling, adding new URLS as we see them.
         try {
+            Set<URL> allURLS = new HashSet<>();
+
             while (!remaining.isEmpty()) { //** okay maybe add a counter here just in case theres like 10-100k+ websites and we need to stop it
                 // Parse the next URL's page
 
@@ -53,7 +55,12 @@ public class WebCrawler {
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
 
                 // Add any new URLs
-                remaining.addAll(handler.newURLs());
+                for (URL currentUrl : handler.newURLs()) {
+                    if (allURLS.add(currentUrl)) {
+                        remaining.add(currentUrl);
+                    }
+                }
+
             }
 
             handler.getIndex().save("index.db");
