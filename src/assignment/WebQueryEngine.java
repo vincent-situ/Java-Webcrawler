@@ -10,7 +10,7 @@ import java.util.*;
  */
 public class WebQueryEngine {
 
-    private LinkedList<Page> foundURLS = new LinkedList<>();
+    private final LinkedList<Page> foundURLS = new LinkedList<>();
     private int positionOfQuery = 0;
 
     private WebIndex idx;
@@ -77,6 +77,11 @@ public class WebQueryEngine {
             return allURLS;
         }
 
+        if (!validQuery(query))
+        {
+            return null; // ** or all urls again?
+        }
+        /*
         if (!hasMatchingParentheses(query)) {
             ArrayList<Page> allURLS = new ArrayList<>();
             ArrayList<URL> temp = idx.getAllURLS();
@@ -87,6 +92,8 @@ public class WebQueryEngine {
 
             return allURLS;
         }
+
+         */
 
         StringBuilder sb = new StringBuilder();
         sb.append(sb.toString().charAt(0));
@@ -171,36 +178,39 @@ public class WebQueryEngine {
     }
 
     private String GetToken(String stream) {
-        while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+        if (positionOfQuery > stream.length() - 1)
+            return null;
+
+        while (stream.charAt(positionOfQuery) == ' ') {
             positionOfQuery++;
         }
 
         String c = stream.substring(positionOfQuery, positionOfQuery + 1); //first character in stream;
 
-        if (c == "&") {
+        if (c.equals("&")) {
             positionOfQuery++;
-            while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+            while (stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "&";
         }
-        else if (c == "|") {
+        else if (c.equals("|")) {
             positionOfQuery++;
-            while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+            while (stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "|";
         }
-        else if (c == "(") {
+        else if (c.equals("(")) {
             positionOfQuery++;
-            while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+            while (stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "(";
         }
-        else if (c == ")") {
+        else if (c.equals(")")) {
             positionOfQuery++;
-            while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+            while (stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return ")";
@@ -209,46 +219,118 @@ public class WebQueryEngine {
         {
             StringBuilder currentWord = new StringBuilder();
 
-            if (stream.substring(positionOfQuery, positionOfQuery + 1).equals("\"")) {
-                currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1));
+            if (stream.charAt(positionOfQuery) == '"') {
+                currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
-                while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+                while (stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
 
-                while (currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1)).equals("\""))
+                while (!(stream.charAt(positionOfQuery) == '"'))
                 {
-                    currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1));
+                    currentWord.append(stream.charAt(positionOfQuery));
                     positionOfQuery++;
 
-                    while (stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
+                    // found is for backtracking one position to ensure 1 space between words
+                    boolean found = false;
+                    while (stream.charAt(positionOfQuery) == ' ') {
                         positionOfQuery++;
+                        found = true;
+                    }
+                    if (found) {
+                        positionOfQuery--;
                     }
 
 
                 }
-
-                currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1));
-                currentWord.append("\"");
-            }
-
-            else
-            {
-                currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1));
-                positionOfQuery++;
-
-                while (!stream.substring(positionOfQuery, positionOfQuery + 1).equals(" ")) {
-                    currentWord.append(stream.substring(positionOfQuery, positionOfQuery + 1));
+                while (stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
+                currentWord.append(stream.charAt(positionOfQuery));
+                currentWord.append('"');
             }
+
+            else if (stream.charAt(positionOfQuery) == '!') {
+
+                currentWord.append(stream.charAt(positionOfQuery));
+                positionOfQuery++;
+
+                while (stream.charAt(positionOfQuery) == ' ') {
+                    positionOfQuery++;
+                }
+
+                // Structure as in !"hello", otherwise just !hello
+                if (stream.charAt(positionOfQuery) == '"') {
+                    currentWord.append(stream.charAt(positionOfQuery));
+                    positionOfQuery++;
+
+                    while (stream.charAt(positionOfQuery) == ' ') {
+                        positionOfQuery++;
+                    }
+
+                    while (!(stream.charAt(positionOfQuery) == '"'))
+                    {
+                        currentWord.append(stream.charAt(positionOfQuery));
+                        positionOfQuery++;
+
+                        // found is for backtracking one position to ensure 1 space between words
+                        boolean found = false;
+                        while (stream.charAt(positionOfQuery) == ' ') {
+                            positionOfQuery++;
+                            found = true;
+                        }
+                        if (found) {
+                            positionOfQuery--;
+                        }
+
+
+                    }
+                    while (stream.charAt(positionOfQuery) == ' ') {
+                        positionOfQuery++;
+                    }
+                    currentWord.append(stream.charAt(positionOfQuery));
+                    currentWord.append('"');
+                }
+                else {
+                    while (positionOfQuery < stream.length() - 1 &&  stream.charAt(positionOfQuery) != ' ') {
+                        currentWord.append(stream.charAt(positionOfQuery));
+                        positionOfQuery++;
+                    }
+
+                    // rewind if last character of a word is an operator
+                    char lastChar = stream.charAt(positionOfQuery - 1);
+                    if (isOperator(lastChar)){
+                        currentWord.deleteCharAt(currentWord.length()-1);
+                        positionOfQuery--;
+                    }
+                }
+
+
+
+            }
+            else
+            {
+                currentWord.append(stream.charAt(positionOfQuery));
+                positionOfQuery++;
+
+                while (positionOfQuery < stream.length() - 1 && stream.charAt(positionOfQuery) != ' ') {
+                    currentWord.append(stream.charAt(positionOfQuery));
+                    positionOfQuery++;
+                }
+                // rewind if last character of a word is an operator
+                char lastChar = stream.charAt(positionOfQuery - 1);
+                if (isOperator(lastChar)){
+                    currentWord.deleteCharAt(currentWord.length()-1);
+                    positionOfQuery--;
+                }
+            }
+
+            return currentWord.toString();
 //            read until blank or operator;
 //            rewind the stream one character if it was an operator
 //            return a Token that contains a reference to the word;
         }
-
-        return "x";
     }
 
 
@@ -257,22 +339,25 @@ public class WebQueryEngine {
         String t = GetToken(query);
         if (t.equals("("))
         {
-            TreeNode left = parseQuery(query.substring(0, positionOfQuery)); // query.substring(0, ?)
-            //op = getOperator(); // get the binary operator: AND or OR
-            TreeNode right = parseQuery(query.substring(positionOfQuery)); // query.substring(?)
-            //op = getToken(); // read the remaining Right Parens
+            TreeNode left = parseQuery(query); // query.substring(0, ?)
+            String op = GetToken(query); // get the binary operator: AND or OR
+            TreeNode right = parseQuery(query); // query.substring(?)
+            GetToken(query); // read the remaining Right Parens
 
-            //TreeNode node = new TreeNode(op);
-//            node.left = left;
-//            node.right = right;
-//            return node;
+            TreeNode node = new TreeNode(op);
+            node.left = left;
+            node.right = right;
+            return node;
         }
-        else if (t.matches("[A-Za-z0-9]+"))
+        else if (t.matches("[A-Za-z0-9]+"))//is word // not 100% sure this doesnt return a word
+
         {
+            return new TreeNode(t);
             //return makeWord(t); // return a simple word as a query
         }
         else
         {
+            System.err.println("A parse error has occurred!");
 // a parse error has occurred; do something
         }
 
@@ -345,6 +430,64 @@ public class WebQueryEngine {
         return stack.pop();
     }
 
+    // Intended to be used before parsing
+    private boolean validQuery(String query)
+    {
+        int parenthesisCount = 0;
+        int quotationCount = 0;
+
+        for (int i = 0; i < query.length(); i++) {
+            if (query.charAt(i) == '"') {
+                quotationCount++;
+            }
+            if (query.charAt(i) == '(') {
+                parenthesisCount++;
+            }
+            if (query.charAt(i) == ')') {
+                parenthesisCount--;
+                if (parenthesisCount < 0) // When closing parenthesis before opening
+                    return false;
+            }
+        }
+        // If unequal open/close parenthesis or unequal quotation marks
+        if (parenthesisCount != 0 || quotationCount % 2 == 1){
+            return false;
+        }
+
+        // Must have correct parenthesis and quotation marks count
+        int operatorCount = 0;
+        int wordCount = 0;
+        boolean isNotActive = false;
+
+
+        int savedQueryIndex = positionOfQuery;
+        positionOfQuery = 0;
+        // & | ) ( "hello !hello hello
+        String token = GetToken(query);
+        if (token.length() == 1 && isOperator(token.charAt(0)) )// length will never be null, checked before method call
+        {
+            if (isNotActive){
+                return false; // can not have operator or ! directly after !
+            }
+        }
+        else {
+            char firstChar = token.charAt(0);
+            if (firstChar == '!') { // He!!o will not be a word searched
+                if (token.length() < 1) {
+
+                } else {
+
+                }
+
+            } else {
+
+            }
+        }
+
+    return true;
+
+
+    }
     private boolean hasMatchingParentheses(String query) {
         int count = 0;
         for (int i = 0; i < query.length(); i++) {
@@ -359,10 +502,7 @@ public class WebQueryEngine {
     }
 
     private boolean isOperator(char c){
-        if (c == '(' || c == ')' || c == '!' || c == '&' || c == '|') {
-            return true;
-        }
-        return false;
+        return c == '(' || c == ')' || c == '!' || c == '&' || c == '|';
     }
 
     private boolean containsWord(URL url, String word){

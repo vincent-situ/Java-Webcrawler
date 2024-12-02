@@ -1,0 +1,4 @@
+file://localhost/Users\joyce\314h-prog7-prog7group5\superspoof\index.html
+
+java -cp attoparser-2.0.0.BETA2.jar:bin assignment.WebCrawler file://localhost/Users\joyce\314h-prog7-prog7group5\superspoof\index.html
+

@@ -304,7 +304,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     words.put(str, 1.0);
                 }
 
-                wholeText.append(str);
+                wholeText.append(str + " ");
 
                 sb = new StringBuilder();
 
@@ -319,7 +319,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                         words.put(str, 1.0);
                     }
 
-                    wholeText.append(str);
+                    wholeText.append(str + " ");
 
                     sb = new StringBuilder();
                 } else {
@@ -333,7 +333,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                             words.put(str, 1.0);
                         }
 
-                        wholeText.append(str);
+                        wholeText.append(str + " ");
 
                         sb = new StringBuilder();
                     } else sb.append(ch[i]);
@@ -354,7 +354,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             }
         }
 
-        wholeText.append(sb.toString());
+        wholeText.append(sb.toString() + " ");
+
+
+
+        for (int i = start; i < start + length; i++) {
+
+        }
 
         findWordPos(wholeText);
     }
