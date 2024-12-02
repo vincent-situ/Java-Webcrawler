@@ -15,6 +15,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private WebIndex index;
     private HashSet<URL> newURLs;
     private HashMap<String, PriorityQueue<PageInformation>> allWordsCrawled;
+    private ArrayList<URL> allURLS;
 
     // Instance variables for an individual website
     private Stack<String> stack;
@@ -22,6 +23,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private HashSet<URL> currentFoundURLS;
     private HashMap<String, Double> words;
     private ArrayList<String> allPictures;
+    private HashMap<String, Set<Integer>> wordPositions;
+    private StringBuilder wholeText;
 
     private void makeWordCountFair() {
         for (Map.Entry<String, Double> entry : words.entrySet()) {
@@ -82,6 +85,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         stack = new Stack<>();
         index = new WebIndex();
         allWordsCrawled = new HashMap<String, PriorityQueue<PageInformation>>();
+        allURLS = new ArrayList<>();
     }
 
     /**
@@ -126,6 +130,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         stack.clear();
         allPictures.clear();
         currentFoundURLS.clear();
+        wholeText = new StringBuilder();
     }
 
     /**
@@ -162,6 +167,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             }
         }
 
+        index.setAllWordsCrawled(allWordsCrawled);
+        index.setAllURLS(allURLS);
+
         currentFoundURLS.clear();
         words.clear();
         allPictures.clear();
@@ -178,6 +186,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      */
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
         System.out.println("Start element: " + elementName);
+
+        if (!allURLS.contains(url)) {
+            allURLS.add(url);
+        }
 
         stack.push(elementName);
 
@@ -247,26 +259,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         for (int i = start; i < start + length; i++) {
             // Instead of printing raw whitespace, we're escaping it
-            switch (ch[i]) {
-                case '\\':
-                    System.out.print("\\\\");
-                    break;
-                case '"':
-                    System.out.print("\\\"");
-                    break;
-                case '\n':
-                    System.out.print("\\n");
-                    break;
-                case '\r':
-                    System.out.print("\\r");
-                    break;
-                case '\t':
-                    System.out.print("\\t");
-                    break;
-                default:
-                    break;
-            }
+
         }
+
 
         System.out.print("\"\n");
 
@@ -274,10 +269,31 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         StringBuilder sb = new StringBuilder();
 
         for (int i = start; i < start + length; i++) {
+
+            switch (ch[i]) {
+                case '\\':
+                    wholeText.append(" ");
+                    break;
+                case '"':
+                    wholeText.append(" ");
+                    break;
+                case '\n':
+                    wholeText.append(" ");
+                    break;
+                case '\r':
+                    wholeText.append(" ");
+                    break;
+                case '\t':
+                    wholeText.append(" ");
+                    break;
+            }
+
+
             if (sb.toString().equals("&nbsp") && ch[i] == ';') {
                 sb = new StringBuilder();
                 continue;
             }
+
             if (Character.isWhitespace(ch[i])) {
                 if (sb.length() == 0) continue;
                 String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
@@ -287,6 +303,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                 } else {
                     words.put(str, 1.0);
                 }
+
+                wholeText.append(str);
 
                 sb = new StringBuilder();
 
@@ -301,6 +319,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                         words.put(str, 1.0);
                     }
 
+                    wholeText.append(str);
+
                     sb = new StringBuilder();
                 } else {
                     if (Character.isWhitespace(ch[i + 1])) {
@@ -313,12 +333,16 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                             words.put(str, 1.0);
                         }
 
+                        wholeText.append(str);
+
                         sb = new StringBuilder();
                     } else sb.append(ch[i]);
                 }
             } else {
                 sb.append(ch[i]);
             }
+
+
         }
 
         if (sb.length() > 0) {
@@ -328,6 +352,29 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             } else {
                 words.put(str, 1.0);
             }
+        }
+
+        wholeText.append(sb.toString());
+
+        findWordPos(wholeText);
+    }
+
+    private void findWordPos(StringBuilder wholeText) {
+        int wordPosition = 0;
+
+        String[] words = wholeText.toString().split(" ");
+        for (int i = 0; i < words.length; i++) {
+            String word = words[i];
+
+            if (wordPositions.containsKey(word)) {
+                HashSet<Integer> toAdd = new HashSet<>();
+                toAdd.add(wordPosition);
+                wordPositions.put(word, toAdd);
+            }
+            else {
+                wordPositions.get(word).add(i);
+            }
+            wordPosition += word.length() + 1;
         }
     }
 }

@@ -21,6 +21,7 @@ public class WebIndex extends Index {
 
 
     private HashMap<String, PriorityQueue<PageInformation>> allWordsCrawled;
+    private ArrayList<URL> allURLS;
 
 
     public WebIndex() {
@@ -30,6 +31,14 @@ public class WebIndex extends Index {
     public void setAllWordsCrawled(HashMap<String, PriorityQueue<PageInformation>> allWords)
     {
         allWordsCrawled = allWords;
+    }
+
+    public void setAllURLS(ArrayList<URL> allURLS) {
+        this.allURLS = allURLS;
+    }
+
+    public ArrayList<URL> getAllURLS () {
+        return allURLS;
     }
 
 //    public ArrayList<PageInformation> getPages() {
