@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 import org.attoparser.simple.*;
 
+// 100 MB memory
 /**
  * A markup handler which is called by the Attoparser markup parser as it parses the input;
  * responsible for building the actual web index.
@@ -14,7 +15,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     // Global variables for all websites
     private WebIndex index;
     private HashSet<URL> newURLs;
-    private HashMap<String, PriorityQueue<PageInformation>> allWordsCrawled;
     private ArrayList<URL> allURLS;
 
     // Instance variables for an individual website
@@ -26,66 +26,18 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private HashMap<String, Set<Integer>> wordPositions;
     private StringBuilder wholeText;
 
-    private void makeWordCountFair() {
-        for (Map.Entry<String, Double> entry : words.entrySet()) {
-            int wordCount = (int)((double)entry.getValue());
+    private HashMap<String, HashSet<Integer>> wordToID;
+    private HashMap<Integer, Page> IDToPage;
+    private int currID = 0;
 
-            if (wordCount == 1) {
-                words.put(entry.getKey(),  entry.getValue() / 3);
-            } else if (wordCount == 2){
-                words.put(entry.getKey(),  entry.getValue() / 16);
-            } else if (wordCount == 3){
-                words.put(entry.getKey(),  entry.getValue() / 21);
-            } else if (wordCount == 4){
-                words.put(entry.getKey(),  entry.getValue() / 16);
-            } else if (wordCount == 5){
-                words.put(entry.getKey(),  entry.getValue() / 11);
-            } else if (wordCount == 6){
-                words.put(entry.getKey(),  entry.getValue() / 8);
-            } else if (wordCount == 7){
-                words.put(entry.getKey(),  entry.getValue() / 6);
-            } else if (wordCount == 8){
-                words.put(entry.getKey(),  entry.getValue() / 4);
-            } else if (wordCount == 9){
-                words.put(entry.getKey(),  entry.getValue() / 2);
-            } else if (wordCount == 10){
-                words.put(entry.getKey(),  entry.getValue() / 2);
-            } else {
-                words.put(entry.getKey(),  entry.getValue() * entry.getKey().length() / 11 );
-            }
-        }
-    }
-
-    private List<String> topThreeWords(HashMap<String, Double> allWords) {
-
-        makeWordCountFair();
-
-        PriorityQueue<Map.Entry<String, Double>> heap = new PriorityQueue<>(
-                Comparator.comparingDouble(Map.Entry::getValue)
-        );
-
-        for (Map.Entry<String, Double> entry : allWords.entrySet()) {
-            heap.offer(entry);
-            if (heap.size() > 3) {
-                heap.poll();
-            }
-        }
-
-        List<String> result = new ArrayList<>();
-        while (!heap.isEmpty()) {
-            result.add(heap.poll().getKey());
-        }
-        Collections.reverse(result);
-
-        return result;
-    }
 
     public CrawlingMarkupHandler() {
         words = new HashMap<>();
         stack = new Stack<>();
         index = new WebIndex();
-        allWordsCrawled = new HashMap<String, PriorityQueue<PageInformation>>();
         allURLS = new ArrayList<>();
+        wordToID = new HashMap<>();
+        IDToPage = new HashMap<>();
     }
 
     /**
@@ -131,6 +83,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         allPictures.clear();
         currentFoundURLS.clear();
         wholeText = new StringBuilder();
+
+        currID++;
+
+        IDToPage.put(currID, new Page(url));
     }
 
     /**
@@ -148,32 +104,19 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             word = word.toLowerCase();
         }
 
-        List<String> topThree = topThreeWords(words);
 
         url = WebCrawler.getLastUrl(); // ** just added so url can be added
         // ** need to make a WebIndex with all the gathered information,
         // ** store all the urls, words, pictures, etc into that into that, then clear all the data gathered in this class in this DocumentEnd method
         PageInformation documentInformation = new PageInformation(currentFoundURLS, words, allPictures);
 
-        for (String a : topThree)
-        {
-            PriorityQueue<PageInformation> addToHash = new PriorityQueue<>();
-            if (allWordsCrawled.containsKey(a)) {
-                addToHash = allWordsCrawled.get(a);
-                addToHash.add(documentInformation);
-            } else {
-                addToHash.add(documentInformation);
-                allWordsCrawled.put(a, addToHash);
-            }
-        }
 
-        index.setAllWordsCrawled(allWordsCrawled);
-        index.setAllURLS(allURLS);
+        index.setIDtoPage(IDToPage);
+        index.setWordToID(wordToID);
 
         currentFoundURLS.clear();
         words.clear();
         allPictures.clear();
-
     }
 
     /**
@@ -255,16 +198,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param length number of characters in ch
      */
     public void handleText(char ch[], int start, int length, int line, int col) {
-        System.out.print("Characters:    \"");
-
-        for (int i = start; i < start + length; i++) {
-            // Instead of printing raw whitespace, we're escaping it
-
-        }
-
-
-        System.out.print("\"\n");
-
 
         StringBuilder sb = new StringBuilder();
 
@@ -298,10 +231,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                 if (sb.length() == 0) continue;
                 String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
 
-                if (words.containsKey(str)) {
-                    words.put(str, words.get(str) + 1.0);
+                if (wordToID.containsKey(str)) {
+                    HashSet<Integer> set = wordToID.get(str);
+                    set.add(currID);
                 } else {
-                    words.put(str, 1.0);
+                    HashSet<Integer> set = new HashSet<>();
+                    set.add(currID);
+
+                    wordToID.put(str, set);
                 }
 
                 wholeText.append(str + " ");
@@ -313,10 +250,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     if (sb.length() == 0) continue;
                     String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
 
-                    if (words.containsKey(str)) {
-                        words.put(str, words.get(str) + 1.0);
+                    if (wordToID.containsKey(str)) {
+                        HashSet<Integer> set = wordToID.get(str);
+                        set.add(currID);
                     } else {
-                        words.put(str, 1.0);
+                        HashSet<Integer> set = new HashSet<>();
+                        set.add(currID);
+
+                        wordToID.put(str, set);
                     }
 
                     wholeText.append(str + " ");
@@ -327,10 +268,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                         if (sb.length() == 0) continue;
                         String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
 
-                        if (words.containsKey(str)) {
-                            words.put(str, words.get(str) + 1.0);
+                        if (wordToID.containsKey(str)) {
+                            HashSet<Integer> set = wordToID.get(str);
+                            set.add(currID);
                         } else {
-                            words.put(str, 1.0);
+                            HashSet<Integer> set = new HashSet<>();
+                            set.add(currID);
+
+                            wordToID.put(str, set);
                         }
 
                         wholeText.append(str + " ");
@@ -347,20 +292,18 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         if (sb.length() > 0) {
             String str = sb.toString();
-            if (words.containsKey(str)) {
-                words.put(str, words.get(str) + .0);
+            if (wordToID.containsKey(str)) {
+                HashSet<Integer> set = wordToID.get(str);
+                set.add(currID);
             } else {
-                words.put(str, 1.0);
+                HashSet<Integer> set = new HashSet<>();
+                set.add(currID);
+
+                wordToID.put(str, set);
             }
         }
 
         wholeText.append(sb.toString() + " ");
-
-
-
-        for (int i = start; i < start + length; i++) {
-
-        }
 
         findWordPos(wholeText);
     }

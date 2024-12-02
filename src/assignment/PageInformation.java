@@ -12,6 +12,8 @@ public class PageInformation implements Serializable{
     private ArrayList<String> allPictures;
     private int relevancyScore;
 
+    int stringCount;
+
     public PageInformation(HashSet<URL> currentFoundURLS, HashMap<String,Double> words, ArrayList<String> allPictures) {
         this.currentFoundURLS = currentFoundURLS;
         this.words = words;
