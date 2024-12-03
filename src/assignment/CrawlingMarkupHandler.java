@@ -23,12 +23,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private HashSet<URL> currentFoundURLS;
     private HashMap<String, Double> words;
     private ArrayList<String> allPictures;
-    private HashMap<String, Set<Integer>> wordPositions;
     private StringBuilder wholeText;
 
-    private HashMap<String, HashSet<Integer>> wordToID;
-    private HashMap<Integer, Page> IDToPage;
-    private int currID = 0;
+    private ArrayList<String> allWords;
+    private HashMap<String, Set<Integer>> wordPositions;
 
 
     public CrawlingMarkupHandler() {
@@ -36,8 +34,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         stack = new Stack<>();
         index = new WebIndex();
         allURLS = new ArrayList<>();
-        wordToID = new HashMap<>();
-        IDToPage = new HashMap<>();
     }
 
     /**
@@ -83,10 +79,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         allPictures.clear();
         currentFoundURLS.clear();
         wholeText = new StringBuilder();
-
-        currID++;
-
-        IDToPage.put(currID, new Page(url));
     }
 
     /**
@@ -100,19 +92,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      */
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
         System.out.println("End of document");
-        for (String word : words.keySet()) {
+        for (String word : allWords) {
             word = word.toLowerCase();
         }
 
 
         url = WebCrawler.getLastUrl(); // ** just added so url can be added
-        // ** need to make a WebIndex with all the gathered information,
-        // ** store all the urls, words, pictures, etc into that into that, then clear all the data gathered in this class in this DocumentEnd method
-        PageInformation documentInformation = new PageInformation(currentFoundURLS, words, allPictures);
 
-
-        index.setIDtoPage(IDToPage);
-        index.setWordToID(wordToID);
+        findWordPos();
 
         currentFoundURLS.clear();
         words.clear();
@@ -128,7 +115,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col         the column in the document where this element appears
      */
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-        System.out.println("Start element: " + elementName);
 
         if (!allURLS.contains(url)) {
             allURLS.add(url);
@@ -179,7 +165,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col         the column in the document where this element appears.
      */
     public void handleCloseElement(String elementName, int line, int col) {
-        System.out.println("End element:   " + elementName);
 
         if (!stack.isEmpty() && stack.peek().equals(elementName)) {
             stack.pop();
@@ -198,124 +183,60 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param length number of characters in ch
      */
     public void handleText(char ch[], int start, int length, int line, int col) {
-
         StringBuilder sb = new StringBuilder();
 
         for (int i = start; i < start + length; i++) {
-
-            switch (ch[i]) {
-                case '\\':
-                    wholeText.append(" ");
-                    break;
-                case '"':
-                    wholeText.append(" ");
-                    break;
-                case '\n':
-                    wholeText.append(" ");
-                    break;
-                case '\r':
-                    wholeText.append(" ");
-                    break;
-                case '\t':
-                    wholeText.append(" ");
-                    break;
-            }
-
-
-            if (sb.toString().equals("&nbsp") && ch[i] == ';') {
+            if(sb.toString().equals("&nbsp") && ch[i] == ';'){
                 sb = new StringBuilder();
                 continue;
             }
-
-            if (Character.isWhitespace(ch[i])) {
-                if (sb.length() == 0) continue;
-                String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
-
-                if (wordToID.containsKey(str)) {
-                    HashSet<Integer> set = wordToID.get(str);
-                    set.add(currID);
-                } else {
-                    HashSet<Integer> set = new HashSet<>();
-                    set.add(currID);
-
-                    wordToID.put(str, set);
-                }
-
-                wholeText.append(str + " ");
-
-                sb = new StringBuilder();
-
-            } else if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) { //** not exactly sure what this pattern does but looks cool
+            if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) {
                 if (i == start + length - 1) {
-                    if (sb.length() == 0) continue;
-                    String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
-
-                    if (wordToID.containsKey(str)) {
-                        HashSet<Integer> set = wordToID.get(str);
-                        set.add(currID);
-                    } else {
-                        HashSet<Integer> set = new HashSet<>();
-                        set.add(currID);
-
-                        wordToID.put(str, set);
-                    }
-
-                    wholeText.append(str + " ");
-
+                    if(sb.length() == 0) continue;
+                    index.insert(sb.toString(), url);
+                    allWords.add(sb.toString());
                     sb = new StringBuilder();
-                } else {
-                    if (Character.isWhitespace(ch[i + 1])) {
-                        if (sb.length() == 0) continue;
-                        String str = sb.toString(); //.replaceAll("^\\p{Punct}+|\\p{Punct}+$", "");
-
-                        if (wordToID.containsKey(str)) {
-                            HashSet<Integer> set = wordToID.get(str);
-                            set.add(currID);
-                        } else {
-                            HashSet<Integer> set = new HashSet<>();
-                            set.add(currID);
-
-                            wordToID.put(str, set);
-                        }
-
-                        wholeText.append(str + " ");
-
-                        sb = new StringBuilder();
-                    } else sb.append(ch[i]);
                 }
+                else {
+                    if (Character.isWhitespace(ch[i + 1])) {
+                        if(sb.length() == 0) continue;
+                        index.insert(sb.toString(), url);
+                        allWords.add(sb.toString());
+                        sb = new StringBuilder();
+                    }
+                    else {
+                        sb.append(ch[i]);
+                    }
+                }
+            }
+            else if (Character.isWhitespace(ch[i])) {
+                if(sb.length() == 0) continue;
+                index.insert(sb.toString(), url);
+                allWords.add(sb.toString());
+                sb = new StringBuilder();
             } else {
                 sb.append(ch[i]);
             }
-
-
         }
-
-        if (sb.length() > 0) {
-            String str = sb.toString();
-            if (wordToID.containsKey(str)) {
-                HashSet<Integer> set = wordToID.get(str);
-                set.add(currID);
-            } else {
-                HashSet<Integer> set = new HashSet<>();
-                set.add(currID);
-
-                wordToID.put(str, set);
-            }
+        if(sb.length() != 0){
+            allWords.add(sb.toString());
+            index.insert(sb.toString(), url);
         }
-
-        wholeText.append(sb.toString() + " ");
-
-        findWordPos(wholeText);
     }
 
-    private void findWordPos(StringBuilder wholeText) {
+    private void findWordPos() {
+
+        for (String word : allWords) {
+            wholeText.append(word + " ");
+        }
+
         int wordPosition = 0;
 
-        String[] words = wholeText.toString().split(" ");
+        String[] words = allWords.toArray(new String[allWords.size()]);
         for (int i = 0; i < words.length; i++) {
             String word = words[i];
 
-            if (wordPositions.containsKey(word)) {
+            if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
                 toAdd.add(wordPosition);
                 wordPositions.put(word, toAdd);

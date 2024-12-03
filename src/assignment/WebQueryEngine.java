@@ -54,10 +54,6 @@ public class WebQueryEngine {
 
         }
 
-        // search using operators allowed?
-        // "("
-        // (
-
         boolean noWords = true;
         for (int i = 0; i < query.length(); i++) {
             if(String.valueOf(query.charAt(i)).matches("[A-Za-z0-9]+")){
@@ -79,10 +75,6 @@ public class WebQueryEngine {
 
         if (!validQuery(query))
         {
-            return null; // ** or all urls again?
-        }
-        /*
-        if (!hasMatchingParentheses(query)) {
             ArrayList<Page> allURLS = new ArrayList<>();
             ArrayList<URL> temp = idx.getAllURLS();
 
@@ -93,17 +85,11 @@ public class WebQueryEngine {
             return allURLS;
         }
 
-         */
-
         StringBuilder sb = new StringBuilder();
         sb.append(sb.toString().charAt(0));
         boolean inQuotes = sb.charAt(0) == '"';
         boolean twoWords = false;
         for (int i = 1; i < query.length(); i++) {
-            if (query.charAt(i - 1) == ')' && query.charAt(i) == '(') {
-                sb.append("&");
-            }
-
             if (!inQuotes) {
                 if (query.charAt(i - 1) == '"' && (query.charAt(i) == '(' || !isOperator(query.charAt(i)))) {
                     sb.append("&");

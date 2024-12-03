@@ -20,24 +20,47 @@ public class WebIndex extends Index {
 
     private HashMap<String, HashSet<Integer>> wordToID;
     private HashMap<Integer, Page> IDtoPage;
+    private int IDiterator;
+
+
 
 
     public WebIndex() {
-        //pagesFound = new ArrayList<>();
+        IDiterator = 0;
+        allURLS = new ArrayList<>();
+        wordToID = new HashMap<>();
+        IDtoPage = new HashMap<>();
     }
 
-    public void setWordToID(HashMap<String, HashSet<Integer>> wordToID) {
-        this.wordToID = wordToID;
+    public int getID(URL url) {
+        for (Map.Entry<Integer, Page> entry : IDtoPage.entrySet()) {
+            if (entry.getValue().getURL().equals(url)) {
+                return entry.getKey();
+            }
+        }
+        return -1;
     }
 
-    public void setIDtoPage(HashMap<Integer, Page> IDtoPage) {
-        this.IDtoPage = IDtoPage;
+    public void insert(String word, URL url) {
+        int pageID = getID(url);
+
+        if (pageID == -1) {
+            IDiterator++;
+            pageID = IDiterator;
+            Page newPage = new Page(url);
+            IDtoPage.put(pageID, newPage);
+            allURLS.add(url);
+        }
+
+        if (!wordToID.containsKey(word)) {
+            HashSet<Integer> set = new HashSet<>();
+            set.add(pageID);
+            wordToID.put(word, set);
+        }
+        else wordToID.get(word).add(pageID);
     }
 
-
-
-
-    // TODO: Implement all of this! You may choose your own data structures an internal APIs.
-    // You should not need to worry about serialization (just make any other data structures you use
-    // here also serializable - the Java standard library data structures already are, for example).
+    public ArrayList<URL> getAllURLS() {
+        return allURLS;
+    }
 }
