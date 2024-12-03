@@ -221,7 +221,7 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
                         if (!allURLS.contains(foundURL)) {
 
-                            System.out.println(foundURL);
+                            //System.out.println(foundURL);
                             currentFoundURLS.add(foundURL);
                             allURLS.add(foundURL);
                             newURLs.add(foundURL);

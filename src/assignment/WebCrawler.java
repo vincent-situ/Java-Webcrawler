@@ -56,7 +56,7 @@ public class WebCrawler {
 
                 lastUrl = remaining.peek();
                 handler.setURL(lastUrl);
-                System.out.println(remaining.peek());
+                //System.out.println(remaining.peek());
 
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
 
@@ -70,15 +70,15 @@ public class WebCrawler {
 
             }
 
-            System.out.println(count);
+            //System.out.println(count);
 
             WebIndex index = (WebIndex) handler.getIndex();
 
-            System.out.println(index.wordToID.size());
-            System.out.println(index.IDToWordPositions.size());
-            System.out.println(index.IDtoPage.size());
-            System.out.println(index.IDToWords.size());
-            System.out.println(index.allURLS.size());
+            //System.out.println(index.wordToID.size());
+            //System.out.println(index.IDToWordPositions.size());
+            //System.out.println(index.IDtoPage.size());
+            //System.out.println(index.IDToWords.size());
+            //System.out.println(index.allURLS.size());
 
             handler.getIndex().save("index.db");
         } catch (Exception e) {

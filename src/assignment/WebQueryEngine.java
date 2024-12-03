@@ -160,17 +160,21 @@ public class WebQueryEngine {
 
         TreeNode root = parseQuery(query);
         //TreeNode root = parseQuery(sb.toString());
-        System.out.println(query);
-        System.out.println(root.left);
-        System.out.println(root.right);
+        //System.out.println(query);
+        //System.out.println(root.left);
+        //System.out.println(root.right);
 
         if (root.left == null && root.right == null) {
             HashSet<Integer> URLIDs = idx.wordToID.get(root.data);
 
             HashSet<Page> foundPages = new HashSet<>();
-            for (Integer currentID : URLIDs) {
-                foundPages.add(idx.IDtoPage.get(currentID));
+            if (URLIDs != null && URLIDs.size() != 0)
+            {
+                for (Integer currentID : URLIDs) {
+                    foundPages.add(idx.IDtoPage.get(currentID));
+                }
             }
+
 
             return foundPages;
         }
@@ -219,6 +223,8 @@ public class WebQueryEngine {
                     HashSet<Integer> URLIDs = idx.wordToID.get(words[0]);
 
                     HashSet<Page> foundPages = new HashSet<>();
+                    if (URLIDs == null)
+                        return allPages;
                     for (Integer currentID : URLIDs) {
                         Page found = idx.IDtoPage.get(currentID);
                         HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
@@ -250,6 +256,8 @@ public class WebQueryEngine {
                 } else { // Not single word
                     HashSet<Integer> deleteIDs = idx.wordToID.get(given.data.substring(1));
 
+                    if (deleteIDs == null)
+                        return allPages;
                     for (int id : deleteIDs) {
                         allPages.remove(idx.IDtoPage.get(id));
                     }
@@ -265,30 +273,37 @@ public class WebQueryEngine {
                 HashSet<Integer> URLIDs = idx.wordToID.get(words[0]);
 
                 HashSet<Page> foundPages = new HashSet<>();
-                for (Integer currentID : URLIDs) {
-                    Page found = idx.IDtoPage.get(currentID);
-                    HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
-                    ArrayList<String> wordList = idx.IDToWords.get(currentID);
-                    HashSet<Integer> actualPositions = wordPositions.get(words[0]);
+                if (URLIDs != null) {
+                    for (Integer currentID : URLIDs) {
+                        Page found = idx.IDtoPage.get(currentID);
+                        HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
+                        ArrayList<String> wordList = idx.IDToWords.get(currentID);
+                        HashSet<Integer> actualPositions = wordPositions.get(words[0]);
 
-                    for (int position : actualPositions) {
-                        boolean breaker = false;
-                        for (int i = 0; i < words.length; i++) {
-                            if (!(wordList.get(position + i).equals(words[i]))) {
-                                breaker = true;
+                        if (actualPositions != null)
+                        {
+                            for (int position : actualPositions) {
+                                boolean breaker = false;
+                                for (int i = 0; i < words.length; i++) {
+                                    if (!(wordList.get(position + i).equals(words[i]))) {
+                                        breaker = true;
+                                        break;
+                                    }
+                                }
+                                if (breaker) {
+                                    continue;
+                                }
+
+                                foundPages.add(found);
                                 break;
+
                             }
                         }
-                        if (breaker) {
-                            continue;
-                        }
 
-                        foundPages.add(found);
-                        break;
 
                     }
-
                 }
+
 
                 return foundPages;
 
@@ -296,6 +311,8 @@ public class WebQueryEngine {
                 HashSet<Integer> URLIDs = idx.wordToID.get(given.data);
 
                 HashSet<Page> foundPages = new HashSet<>();
+                if (URLIDs == null)
+                    return foundPages;
                 for (Integer currentID : URLIDs) {
                     foundPages.add(idx.IDtoPage.get(currentID));
                 }
@@ -307,15 +324,15 @@ public class WebQueryEngine {
     }
 
     // Make private later
-    int runCounter = 0;
+    //int runCounter = 0;
     public String GetToken(String stream) {
-        runCounter += 1;
-        System.out.println("ran: " + runCounter);
-        System.out.println("stream: " + stream);
+        //runCounter += 1;
+        //System.out.println("ran: " + runCounter);
+        //System.out.println("stream: " + stream);
         //System.out.println(positionOfQuery + " " + stream.length());
         if (positionOfQuery > stream.length() - 1)
         {
-            System.out.println("RETURN NULL");
+            //System.out.println("RETURN NULL");
             return null;
         }
 
@@ -326,7 +343,7 @@ public class WebQueryEngine {
 
         String c = stream.substring(positionOfQuery, positionOfQuery + 1); //first character in stream;
 
-        System.out.println("c: " + c);
+        //System.out.println("c: " + c);
         if (c.equals("&")) {
             positionOfQuery++;
             while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
@@ -352,7 +369,7 @@ public class WebQueryEngine {
             }
             return ")";
         } else {
-            System.out.println("PPPPPPPPPPPPP");
+            //System.out.println("PPPPPPPPPPPPP");
             StringBuilder currentWord = new StringBuilder();
 
             if (stream.charAt(positionOfQuery) == '"') {
@@ -445,7 +462,7 @@ public class WebQueryEngine {
 
 
             } else {
-                System.out.println("Should be here");
+                //System.out.println("Should be here");
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
@@ -470,7 +487,7 @@ public class WebQueryEngine {
 //                    positionOfQuery--;
 //                }
             }
-            System.out.println(currentWord.toString() + " GGGGGGGGGG");
+            //System.out.println(currentWord.toString() + " GGGGGGGGGG");
             return currentWord.toString();
 //            read until blank or operator;
 //            rewind the stream one character if it was an operator
@@ -482,15 +499,15 @@ public class WebQueryEngine {
     public TreeNode parseQuery(String query) {
 
         String t = GetToken(query);
-        System.out.println("AHHHHH " + t);
-        System.out.println(positionOfQuery);
+        //System.out.println("AHHHHH " + t);
+        //System.out.println(positionOfQuery);
         if (t.equals("(")) {
             TreeNode left = parseQuery(query); // query.substring(0, ?)
-            System.out.println(left.data + " 2");
+            //System.out.println(left.data + " 2");
             String op = GetToken(query); // get the binary operator: AND or OR
-            System.out.println(op + " 3");
+            //System.out.println(op + " 3");
             TreeNode right = parseQuery(query); // query.substring(?)
-            System.out.println(right.data + " 4");
+            //System.out.println(right.data + " 4");
 
             GetToken(query); // read the remaining Right Parens
 
@@ -501,7 +518,7 @@ public class WebQueryEngine {
         } else if (t.charAt(0) == '!' || t.charAt(0) == '"' || (t.charAt(0) >= 97 && t.charAt(0) <= 122) || (t.charAt(0) >= 65 && t.charAt(0) <= 90))//is word // not 100% sure this doesnt return a word
 
         {
-            System.out.println(t + " 1");
+            //System.out.println(t + " 1");
 
             return new TreeNode(t);
             //return makeWord(t); // return a simple word as a query
