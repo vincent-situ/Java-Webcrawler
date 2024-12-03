@@ -1,3 +1,20 @@
+WebIndex Implementation:
+
+The WebIndex is built around four key components:
+    1    HashMap<String, HashSet<Integer>> wordToID: Associates each word appearing
+    across all webpages with the IDs of the pages where the word is found.
+    2    HashMap<Integer, Page> IDtoPage: Links each unique page ID to its
+    corresponding Page object or URL.
+    3    HashMap<Integer, ArrayList<String>> IDToWords: Maps each page ID
+    to the ordered list of words on that page.
+    4    HashMap<Integer, HashMap<String, HashSet<Integer>>> IDToWordPositions:
+    Associates each page ID with a nested map that tracks the positions of each word within the page.
+
+These components work together to identify the pages or URLs corresponding to specific
+IDs, verify whether a page contains a word from a query, and facilitate phrase searches
+by locating subsequent words in sequence.
+
+
 We provide some skeleton code to get you started.  It is incomplete and not of the highest quality.
 Your assignment submission, naturally, will be complete and of the highest quality.
 
