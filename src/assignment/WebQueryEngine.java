@@ -144,9 +144,9 @@ public class WebQueryEngine {
                 }
             }
 
-            if (!twoWords) {
-                sb.append(query.charAt(i));
-            }
+//            if (!twoWords) {
+//                sb.append(query.charAt(i));
+//            }
             twoWords = false;
             if (query.charAt(i) == '"') {
                 inQuotes = !inQuotes;
@@ -158,8 +158,11 @@ public class WebQueryEngine {
         //String regex = "\\s+|[&|!()]|\"[^\"]*\"|[^&|!()\\s\"]+";
         //String[] tokens = sb.toString().split(regex);
 
-
-        TreeNode root = parseQuery(sb.toString());
+        TreeNode root = parseQuery(query);
+        //TreeNode root = parseQuery(sb.toString());
+        System.out.println(query);
+        System.out.println(root.left);
+        System.out.println(root.right);
 
         if (root.left == null && root.right == null) {
             HashSet<Integer> URLIDs = idx.wordToID.get(root.data);
@@ -180,6 +183,8 @@ public class WebQueryEngine {
     }
 
     private HashSet<Page> traverseNode(TreeNode given) {
+        if (given == null)
+            return new HashSet<>();
         HashSet<Page> left = traverseNode(given.left);
         HashSet<Page> right = traverseNode(given.right);
 
@@ -302,14 +307,17 @@ public class WebQueryEngine {
     }
 
     // Make private later
-    //int runCounter = 0;
+    int runCounter = 0;
     public String GetToken(String stream) {
-        //runCounter += 1;
-        //System.out.println("ran: " + runCounter);
-
+        runCounter += 1;
+        System.out.println("ran: " + runCounter);
+        System.out.println("stream: " + stream);
         //System.out.println(positionOfQuery + " " + stream.length());
         if (positionOfQuery > stream.length() - 1)
+        {
+            System.out.println("RETURN NULL");
             return null;
+        }
 
 
         while (stream.charAt(positionOfQuery) == ' ') {
@@ -318,6 +326,7 @@ public class WebQueryEngine {
 
         String c = stream.substring(positionOfQuery, positionOfQuery + 1); //first character in stream;
 
+        System.out.println("c: " + c);
         if (c.equals("&")) {
             positionOfQuery++;
             while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
@@ -343,6 +352,7 @@ public class WebQueryEngine {
             }
             return ")";
         } else {
+            System.out.println("PPPPPPPPPPPPP");
             StringBuilder currentWord = new StringBuilder();
 
             if (stream.charAt(positionOfQuery) == '"') {
@@ -435,7 +445,7 @@ public class WebQueryEngine {
 
 
             } else {
-                //System.out.println("Should be here");
+                System.out.println("Should be here");
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
@@ -460,7 +470,7 @@ public class WebQueryEngine {
 //                    positionOfQuery--;
 //                }
             }
-
+            System.out.println(currentWord.toString() + " GGGGGGGGGG");
             return currentWord.toString();
 //            read until blank or operator;
 //            rewind the stream one character if it was an operator
@@ -473,6 +483,7 @@ public class WebQueryEngine {
 
         String t = GetToken(query);
         System.out.println("AHHHHH " + t);
+        System.out.println(positionOfQuery);
         if (t.equals("(")) {
             TreeNode left = parseQuery(query); // query.substring(0, ?)
             System.out.println(left.data + " 2");
