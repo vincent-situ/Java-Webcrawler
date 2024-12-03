@@ -23,10 +23,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private HashSet<URL> currentFoundURLS;
     private HashMap<String, Double> words;
     private ArrayList<String> allPictures;
-    private StringBuilder wholeText;
 
     private ArrayList<String> allWords;
-    private HashMap<String, Set<Integer>> wordPositions;
+    private HashMap<String, HashSet<Integer>> wordPositions;
 
 
     public CrawlingMarkupHandler() {
@@ -34,6 +33,11 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         stack = new Stack<>();
         index = new WebIndex();
         allURLS = new ArrayList<>();
+        allPictures = new ArrayList<>();
+        currentFoundURLS = new HashSet<>();
+        wordPositions = new HashMap<>();
+        allWords = new ArrayList<>();
+        newURLs = new HashSet<>();
     }
 
     /**
@@ -41,6 +45,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      */
     public Index getIndex() {
         return index;
+    }
+
+    public void setURL(URL url) {
+        this.url = url;
     }
 
     /**
@@ -78,7 +86,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         stack.clear();
         allPictures.clear();
         currentFoundURLS.clear();
-        wholeText = new StringBuilder();
     }
 
     /**
@@ -91,15 +98,12 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where the parsing ends
      */
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
-        System.out.println("End of document");
-        for (String word : allWords) {
-            word = word.toLowerCase();
-        }
-
-
-        url = WebCrawler.getLastUrl(); // ** just added so url can be added
+//        url = WebCrawler.getLastUrl(); // ** just added so url can be added
 
         findWordPos();
+
+        index.insertIDToWords(allWords, url);
+        index.insertIDToWordPositions(wordPositions, url);
 
         currentFoundURLS.clear();
         words.clear();
@@ -122,10 +126,16 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         stack.push(elementName);
 
+        if (attributes == null) {
+            System.err.println("null attributes");
+            return;
+        }
+        System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+        System.out.println(attributes);
         for (String key : attributes.keySet()) { //** adds new urls found
             String value = attributes.get(key);
 
-            if (key.equals("href")) {
+            if (key.equals("href") || key.equals("HREF")) {
                 try {
                     newURLs.add(new URL(value));
                     currentFoundURLS.add(new URL(value));
@@ -193,15 +203,15 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) {
                 if (i == start + length - 1) {
                     if(sb.length() == 0) continue;
-                    index.insert(sb.toString(), url);
-                    allWords.add(sb.toString());
+                    index.insertWordToID(sb.toString().toLowerCase(), url);
+                    allWords.add(sb.toString().toLowerCase());
                     sb = new StringBuilder();
                 }
                 else {
                     if (Character.isWhitespace(ch[i + 1])) {
                         if(sb.length() == 0) continue;
-                        index.insert(sb.toString(), url);
-                        allWords.add(sb.toString());
+                        index.insertWordToID(sb.toString().toLowerCase(), url);
+                        allWords.add(sb.toString().toLowerCase());
                         sb = new StringBuilder();
                     }
                     else {
@@ -211,40 +221,31 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             }
             else if (Character.isWhitespace(ch[i])) {
                 if(sb.length() == 0) continue;
-                index.insert(sb.toString(), url);
-                allWords.add(sb.toString());
+                index.insertWordToID(sb.toString().toLowerCase(), url);
+                allWords.add(sb.toString().toLowerCase());
                 sb = new StringBuilder();
             } else {
                 sb.append(ch[i]);
             }
         }
         if(sb.length() != 0){
-            allWords.add(sb.toString());
-            index.insert(sb.toString(), url);
+            allWords.add(sb.toString().toLowerCase());
+            index.insertWordToID(sb.toString().toLowerCase(), url);
         }
     }
 
     private void findWordPos() {
-
-        for (String word : allWords) {
-            wholeText.append(word + " ");
-        }
-
-        int wordPosition = 0;
-
-        String[] words = allWords.toArray(new String[allWords.size()]);
-        for (int i = 0; i < words.length; i++) {
-            String word = words[i];
+        for (int i = 0; i < allWords.size(); i++) {
+            String word = allWords.get(i);
 
             if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
-                toAdd.add(wordPosition);
+                toAdd.add(i);
                 wordPositions.put(word, toAdd);
             }
             else {
                 wordPositions.get(word).add(i);
             }
-            wordPosition += word.length() + 1;
         }
     }
 }

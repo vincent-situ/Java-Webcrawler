@@ -319,8 +319,8 @@ public class WebQueryEngine {
         }
     }
 
-
-    private TreeNode parseQuery(String query)
+    // make private later- used for testing
+    public TreeNode parseQuery(String query)
     {
         String t = GetToken(query);
         if (t.equals("("))
@@ -349,7 +349,6 @@ public class WebQueryEngine {
 
         return new TreeNode("x");
     }
-
 
 
     /*
@@ -395,7 +394,7 @@ public class WebQueryEngine {
     }
     */
 
-
+    /*
     private TreeNode buildTree(List<String> postfix) {
         Stack<TreeNode> stack = new Stack<>();
 
@@ -415,6 +414,7 @@ public class WebQueryEngine {
 
         return stack.pop();
     }
+    */
 
     // Intended to be used before parsing
     private boolean validQuery(String query)
@@ -450,51 +450,40 @@ public class WebQueryEngine {
         positionOfQuery = 0;
         // & | ) ( "hello !hello hello
         String token = GetToken(query);
-        if (token.length() == 1 && isOperator(token.charAt(0)) )// length will never be null, checked before method call
+
+        while (token != null)
         {
-            if (isNotActive){
-                return false; // can not have operator or ! directly after !
+            if (token.length() == 1 && isOperator(token.charAt(0)) )// length will never be null, checked before method call
+            {
+                if (isNotActive){
+                    return false; // can not have operator or ! directly after !
+                }
+                operatorCount++;
             }
-        }
-        else {
-            char firstChar = token.charAt(0);
-            if (firstChar == '!') { // He!!o will not be a word searched
-                if (token.length() < 1) {
+            else {
+                char firstChar = token.charAt(0);
+                if (firstChar == '"') {
+                    wordCount++;
+                } else if (firstChar == '!') { // He!!o will not be a word searched
+
+                    if (token.length() == 1) {
+                        isNotActive = true;
+                    } else {
+                        wordCount++;
+                    }
 
                 } else {
-
+                    wordCount++;
                 }
-
-            } else {
-
             }
+
+            token = GetToken(query);
         }
+        return operatorCount + 1 == wordCount;
 
-    return true;
-
-
-    }
-    private boolean hasMatchingParentheses(String query) {
-        int count = 0;
-        for (int i = 0; i < query.length(); i++) {
-            if (query.charAt(i) == '(') {
-                count++;
-            }
-            if (query.charAt(i) == ')') {
-                count--;
-            }
-        }
-        return count == 0;
     }
 
     private boolean isOperator(char c){
         return c == '(' || c == ')' || c == '!' || c == '&' || c == '|';
-    }
-
-    private boolean containsWord(URL url, String word){
-        // get pageinformation of url
-        // if words.contains(word) return true
-
-        return false;
     }
 }

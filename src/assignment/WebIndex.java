@@ -20,9 +20,10 @@ public class WebIndex extends Index {
 
     private HashMap<String, HashSet<Integer>> wordToID;
     private HashMap<Integer, Page> IDtoPage;
+    private HashMap<Integer, ArrayList<String>> IDToWords;
+    private HashMap<Integer, HashMap<String, HashSet<Integer>>> IDToWordPositions;
+
     private int IDiterator;
-
-
 
 
     public WebIndex() {
@@ -30,6 +31,8 @@ public class WebIndex extends Index {
         allURLS = new ArrayList<>();
         wordToID = new HashMap<>();
         IDtoPage = new HashMap<>();
+        IDToWords = new HashMap<>();
+        IDToWordPositions = new HashMap<>();
     }
 
     public int getID(URL url) {
@@ -41,15 +44,11 @@ public class WebIndex extends Index {
         return -1;
     }
 
-    public void insert(String word, URL url) {
-        int pageID = getID(url);
+    public void insertWordToID(String word, URL url) {
 
-        if (pageID == -1) {
-            IDiterator++;
-            pageID = IDiterator;
-            Page newPage = new Page(url);
-            IDtoPage.put(pageID, newPage);
-            allURLS.add(url);
+        int pageID = getID(url);
+        if (pageID != -1) {
+            insertIDToPage(url);
         }
 
         if (!wordToID.containsKey(word)) {
@@ -58,6 +57,32 @@ public class WebIndex extends Index {
             wordToID.put(word, set);
         }
         else wordToID.get(word).add(pageID);
+    }
+
+    public void insertIDToWords(ArrayList<String> allWords, URL url) {
+        int pageID = getID(url);
+        if (pageID != -1) {
+            insertIDToPage(url);
+        }
+
+        IDToWords.put(pageID, allWords);
+    }
+
+    public void insertIDToWordPositions(HashMap<String, HashSet<Integer>> wordPositions, URL url) {
+        int pageID = getID(url);
+        if (pageID != -1) {
+            insertIDToPage(url);
+        }
+
+        IDToWordPositions.put(pageID, wordPositions);
+    }
+
+    private void insertIDToPage(URL url) {
+        IDiterator++;
+        int pageID = IDiterator;
+        Page newPage = new Page(url);
+        IDtoPage.put(pageID, newPage);
+        allURLS.add(url);
     }
 
     public ArrayList<URL> getAllURLS() {

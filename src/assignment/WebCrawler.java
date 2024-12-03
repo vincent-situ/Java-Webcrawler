@@ -28,9 +28,6 @@ public class WebCrawler {
         // We'll throw all of the args into a queue for processing.
         Queue<URL> remaining = new LinkedList<>();
 
-
-
-
         for (String url : args) {
             try {
                 remaining.add(new URL(url));
@@ -45,21 +42,33 @@ public class WebCrawler {
         CrawlingMarkupHandler handler = new CrawlingMarkupHandler();
 
         // Try to start crawling, adding new URLS as we see them.
+        int count = 0;
         try {
-            Set<URL> allURLS = new HashSet<>();
+//            Set<URL> allURLS = new HashSet<>();
 
-            while (!remaining.isEmpty()) { //** okay maybe add a counter here just in case theres like 10-100k+ websites and we need to stop it
+            while (!remaining.isEmpty()) {
                 // Parse the next URL's page
 
-                lastUrl = remaining.peek(); //**
+                if(!remaining.peek().toString().endsWith("html")){
+                    remaining.poll();
+                    continue;
+                }
+
+                lastUrl = remaining.peek();
+                handler.setURL(lastUrl);
+//                allURLS.add(lastUrl);
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
 
                 // Add any new URLs
-                for (URL currentUrl : handler.newURLs()) {
-                    if (allURLS.add(currentUrl)) {
-                        remaining.add(currentUrl);
-                    }
-                }
+//                for (URL currentUrl : handler.newURLs()) {
+//                    if (allURLS.add(currentUrl)) {
+//                        remaining.add(currentUrl);
+//                    }
+//                }
+
+                remaining.addAll(handler.newURLs());
+
+                count++;
 
             }
 
