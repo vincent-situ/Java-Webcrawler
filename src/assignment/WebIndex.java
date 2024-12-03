@@ -18,13 +18,12 @@ public class WebIndex extends Index {
     private static final long serialVersionUID = 1L;
     private ArrayList<URL> allURLS;
 
-    private HashMap<String, HashSet<Integer>> wordToID;
-    private HashMap<Integer, Page> IDtoPage;
-    private HashMap<Integer, ArrayList<String>> IDToWords;
-    private HashMap<Integer, HashMap<String, HashSet<Integer>>> IDToWordPositions;
+    public HashMap<String, HashSet<Integer>> wordToID;
+    public HashMap<Integer, Page> IDtoPage;
+    public HashMap<Integer, ArrayList<String>> IDToWords;
+    public HashMap<Integer, HashMap<String, HashSet<Integer>>> IDToWordPositions;
 
     private int IDiterator;
-
 
     public WebIndex() {
         IDiterator = 0;
@@ -47,8 +46,9 @@ public class WebIndex extends Index {
     public void insertWordToID(String word, URL url) {
 
         int pageID = getID(url);
-        if (pageID != -1) {
+        if (pageID == -1) {
             insertIDToPage(url);
+            pageID = getID(url);
         }
 
         if (!wordToID.containsKey(word)) {
@@ -61,7 +61,7 @@ public class WebIndex extends Index {
 
     public void insertIDToWords(ArrayList<String> allWords, URL url) {
         int pageID = getID(url);
-        if (pageID != -1) {
+        if (pageID == -1) {
             insertIDToPage(url);
         }
 
@@ -70,7 +70,7 @@ public class WebIndex extends Index {
 
     public void insertIDToWordPositions(HashMap<String, HashSet<Integer>> wordPositions, URL url) {
         int pageID = getID(url);
-        if (pageID != -1) {
+        if (pageID == -1) {
             insertIDToPage(url);
         }
 

@@ -1,4 +1,5 @@
 package assignment;
+import java.io.Serializable;
 import java.net.URL;
 
 /**
@@ -8,7 +9,13 @@ import java.net.URL;
  *
  * TODO: Implement this!
  */
-public class Page {
+public class Page implements Serializable {
+
+    /**
+     * Needed for Serialization (provided by Index) - don't remove this!
+     */
+    private static final long serialVersionUID = 1L;
+
     // The URL the page was located at.
     private URL url;
 

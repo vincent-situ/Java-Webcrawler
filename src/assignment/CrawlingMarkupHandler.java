@@ -1,5 +1,6 @@
 package assignment;
 
+import java.io.File;
 import java.util.*;
 import java.net.*;
 import java.util.regex.Pattern;
@@ -60,7 +61,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         for (URL u : newURLs) {
             urls.add(u);
         }
-        newURLs.clear();
+//        newURLs.clear();
+//        System.out.println(urls);
         return urls;
     }
 
@@ -85,7 +87,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         words.clear();
         stack.clear();
         allPictures.clear();
+        allWords.clear();
+        wordPositions.clear();
         currentFoundURLS.clear();
+
     }
 
     /**
@@ -105,9 +110,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         index.insertIDToWords(allWords, url);
         index.insertIDToWordPositions(wordPositions, url);
 
-        currentFoundURLS.clear();
-        words.clear();
-        allPictures.clear();
+//        currentFoundURLS.clear();
+//        words.clear();
+//        allPictures.clear();
     }
 
     /**
@@ -118,54 +123,124 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param line        the line in the document where this elements appears
      * @param col         the column in the document where this element appears
      */
-    public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
+//    public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
+//
+//        if (!allURLS.contains(url)) {
+//            allURLS.add(url);
+//        }
+//
+//        stack.push(elementName);
+//
+////        System.out.println("xxxxxxxxxxxxxxxxxxxxx");
+////        System.out.println(attributes);
+//
+//        if (attributes == null) {
+//            return;
+//        }
+//
+//        for (String key : attributes.keySet()) {
+//            String value = attributes.get(key);
+//
+//            if (key.equalsIgnoreCase("href")) {
+//                try {
+//                    if (!value.startsWith("http://") && !value.startsWith("https://")) {
+//                        value = "http://" + value;
+//                    }
+//
+//                    URL url = new URL(value);
+//                    newURLs.add(url);
+//                    currentFoundURLS.add(url);
+//                } catch (MalformedURLException e) {
+//                    System.err.println("Invalid URL: " + value);
+//                    e.printStackTrace();
+//                }
+//            }
+//
+//            // ** Can add more checks for other attributes if necessary later
+//        }
+//
+//
+//
+//        //** Checking for images
+//        if (elementName.equals("img")) {
+//            allPictures.add(attributes.get("src"));
+//
+//            // ** Alternate words to the image if not loaded on website properly. I think this can be treated as extra words
+//            if (attributes.get("alt") != null) {
+//                String[] altWords = attributes.get("alt").split(" ");
+//                for (String singleWord : altWords) {
+//                    if (words.containsKey(singleWord)) {
+//                        words.put(singleWord, words.get(singleWord) + 1.0);
+//                    } else {
+//                        words.put(singleWord, 1.0);
+//                    }
+//                }
+//            }
+//
+//
+//        }
+//    }
 
-        if (!allURLS.contains(url)) {
-            allURLS.add(url);
-        }
+    @Override
+    public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
+//        if (!allURLS.contains(url)) {
+//            allURLS.add(url);
+//        }
 
         stack.push(elementName);
 
-        if (attributes == null) {
-            System.err.println("null attributes");
-            return;
-        }
-        System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
-        System.out.println(attributes);
-        for (String key : attributes.keySet()) { //** adds new urls found
-            String value = attributes.get(key);
-
-            if (key.equals("href") || key.equals("HREF")) {
-                try {
-                    newURLs.add(new URL(value));
-                    currentFoundURLS.add(new URL(value));
-                } catch (MalformedURLException e) {
-                    e.printStackTrace();
+        if (attributes != null && ( attributes.containsKey("href") || attributes.containsKey("HREF"))) {
+            if (elementName.equalsIgnoreCase("a")) {
+                String href;
+                if (attributes.containsKey("href")) {
+                    href = attributes.get("href");
                 }
-            }
+                else {
+                    href = attributes.get("HREF");
+                }
 
-            // ** can add more if else to check other attributes if necessary later
-        }
+                if (href != null) {
+                    try {
+                        URI urli = URI.create(url.toString());
+                        URL foundURL = urli.resolve(href).normalize().toURL();
+//                        URL foundURL = new URL(url.toString() + href);
 
-        // ** Checking for images
-        if (elementName.equals("img")) {
-            allPictures.add(attributes.get("src"));
 
-            // ** Alternate words to the image if not loaded on website properly. I think this can be treated as extra words
-            if (attributes.get("alt") != null) {
-                String[] altWords = attributes.get("alt").split(" ");
-                for (String singleWord : altWords) {
-                    if (words.containsKey(singleWord)) {
-                        words.put(singleWord, words.get(singleWord) + 1.0);
-                    } else {
-                        words.put(singleWord, 1.0);
+                        File f = new File(foundURL.getFile());
+                        if(!f.exists()){
+                            return;
+                        }
+
+//                        if (!index.getVisitedURLS().contains(foundURL)) {
+//                            if (foundURL.toString().endsWith("html")) {
+//                                index.addVisitedURL(foundURL);
+//                                newURLs.add(foundURL);
+//                                currentFoundURLS.add(foundURL);
+//                            }
+//                        }
+
+                        if (!allURLS.contains(foundURL)) {
+
+                            System.out.println(foundURL);
+                            currentFoundURLS.add(foundURL);
+                            allURLS.add(foundURL);
+                            newURLs.add(foundURL);
+                        }
+
+
+                    } catch (MalformedURLException e) {
+                        System.err.println("Invalid URL found in <a> tag: " + href);
                     }
                 }
+            } else if (elementName.equalsIgnoreCase("img")) {
+                String src = attributes.get("src");
+                if (src != null) {
+                    allPictures.add(src);
+                }
             }
-
-
         }
     }
+
 
     /**
      * Called at the end of any tag.
@@ -178,9 +253,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         if (!stack.isEmpty() && stack.peek().equals(elementName)) {
             stack.pop();
-        } else {
-            System.err.println("unmatched closing tag"); //** this should never happen because the spec says single tags still call open and close 
         }
+//        } else {
+//            System.err.println("unmatched closing tag"); //** this should never happen because the spec says single tags still call open and close
+//        }
     }
 
     /**

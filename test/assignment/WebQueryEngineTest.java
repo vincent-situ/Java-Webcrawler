@@ -37,11 +37,84 @@ public class WebQueryEngineTest {
 
     @Test
     public void testGetToken() {
+        testEngine = new WebQueryEngine();
 
+        Assert.assertEquals("hello", testEngine.GetToken("hello"));
+        Assert.assertEquals(null, testEngine.GetToken("hello"));
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(hello | cheese)"));
+        Assert.assertEquals("hello", testEngine.GetToken("(hello | cheese)"));
+        Assert.assertEquals("|", testEngine.GetToken("(hello | cheese)"));
+        Assert.assertEquals("cheese", testEngine.GetToken("(hello | cheese)"));
+        Assert.assertEquals(")", testEngine.GetToken("(hello | cheese)"));
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("   (    hello    |    cheese   )    "));
+        Assert.assertEquals("hello", testEngine.GetToken("   (    hello    |    cheese   )    "));
+        Assert.assertEquals("|", testEngine.GetToken("   (    hello    |    cheese   )    "));
+        Assert.assertEquals("cheese", testEngine.GetToken("   (    hello    |    cheese   )    "));
+        Assert.assertEquals(")", testEngine.GetToken("   (    hello    |    cheese   )    "));
+        Assert.assertEquals(null, testEngine.GetToken("   (    hello    |    cheese   )    "));
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("cat", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("&", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("(", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("hello", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("|", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals("cheese", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals(")", testEngine.GetToken("(cat & (hello | cheese))"));
+        Assert.assertEquals(")", testEngine.GetToken("(cat & (hello | cheese))"));
+
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("cat", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("&", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("(", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("hello", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("|", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("cheese", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   cat    & (   hello    |    cheese    )   )"));
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("\"cat\"", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("&", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("(", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("hello", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("|", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("cheese", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(null, testEngine.GetToken("(   \"cat\"    & (   hello    |    cheese    )   )"));
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("!\"cat\"", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("&", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("(", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("hello", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("|", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals("cheese", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(")", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+        Assert.assertEquals(null, testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
     }
 
     @Test
     public void testParseQuery() {
+        testEngine = new WebQueryEngine();
+
         TreeNode root = testEngine.parseQuery("hello");
 
 

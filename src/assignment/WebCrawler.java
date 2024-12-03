@@ -17,6 +17,7 @@ public class WebCrawler {
     * you see fit, as long as it takes URLs as inputs and saves an Index at "index.db".
     */
     private static URL lastUrl; //** for CrawlingMarkupHandler to access
+    private static HashSet<URL> visited = new HashSet<>();
 
     public static void main(String[] args) {
         // Basic usage information
@@ -44,7 +45,6 @@ public class WebCrawler {
         // Try to start crawling, adding new URLS as we see them.
         int count = 0;
         try {
-//            Set<URL> allURLS = new HashSet<>();
 
             while (!remaining.isEmpty()) {
                 // Parse the next URL's page
@@ -56,21 +56,21 @@ public class WebCrawler {
 
                 lastUrl = remaining.peek();
                 handler.setURL(lastUrl);
-//                allURLS.add(lastUrl);
+                System.out.println(remaining.peek());
+
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
 
-                // Add any new URLs
-//                for (URL currentUrl : handler.newURLs()) {
-//                    if (allURLS.add(currentUrl)) {
-//                        remaining.add(currentUrl);
-//                    }
-//                }
-
-                remaining.addAll(handler.newURLs());
+                for (URL currentUrl : handler.newURLs()) {
+                    if (visited.add(currentUrl)) {
+                        remaining.add(currentUrl);
+                    }
+                }
 
                 count++;
 
             }
+
+            System.out.println(count);
 
             handler.getIndex().save("index.db");
         } catch (Exception e) {

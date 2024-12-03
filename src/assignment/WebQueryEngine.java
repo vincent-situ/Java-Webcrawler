@@ -163,9 +163,16 @@ public class WebQueryEngine {
         traverseNode(given.right);
     }
 
-    private String GetToken(String stream) {
+    // Make private later
+    //int runCounter = 0;
+    public String GetToken(String stream) {
+        //runCounter += 1;
+        //System.out.println("ran: " + runCounter);
+
+        System.out.println(positionOfQuery + " " + stream.length());
         if (positionOfQuery > stream.length() - 1)
             return null;
+
 
         while (stream.charAt(positionOfQuery) == ' ') {
             positionOfQuery++;
@@ -175,28 +182,28 @@ public class WebQueryEngine {
 
         if (c.equals("&")) {
             positionOfQuery++;
-            while (stream.charAt(positionOfQuery) == ' ') {
+            while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "&";
         }
         else if (c.equals("|")) {
             positionOfQuery++;
-            while (stream.charAt(positionOfQuery) == ' ') {
+            while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "|";
         }
         else if (c.equals("(")) {
             positionOfQuery++;
-            while (stream.charAt(positionOfQuery) == ' ') {
+            while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return "(";
         }
         else if (c.equals(")")) {
             positionOfQuery++;
-            while (stream.charAt(positionOfQuery) == ' ') {
+            while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                 positionOfQuery++;
             }
             return ")";
@@ -209,7 +216,7 @@ public class WebQueryEngine {
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
-                while (stream.charAt(positionOfQuery) == ' ') {
+                while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
 
@@ -220,6 +227,7 @@ public class WebQueryEngine {
 
                     // found is for backtracking one position to ensure 1 space between words
                     boolean found = false;
+
                     while (stream.charAt(positionOfQuery) == ' ') {
                         positionOfQuery++;
                         found = true;
@@ -230,11 +238,13 @@ public class WebQueryEngine {
 
 
                 }
+
+                System.out.println("ARRIVEDDDDDDDDDD");
                 while (stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
-                currentWord.append(stream.charAt(positionOfQuery));
                 currentWord.append('"');
+                positionOfQuery++;
             }
 
             else if (stream.charAt(positionOfQuery) == '!') {
@@ -242,7 +252,7 @@ public class WebQueryEngine {
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
-                while (stream.charAt(positionOfQuery) == ' ') {
+                while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
 
@@ -251,7 +261,7 @@ public class WebQueryEngine {
                     currentWord.append(stream.charAt(positionOfQuery));
                     positionOfQuery++;
 
-                    while (stream.charAt(positionOfQuery) == ' ') {
+                    while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
                         positionOfQuery++;
                     }
 
@@ -262,6 +272,7 @@ public class WebQueryEngine {
 
                         // found is for backtracking one position to ensure 1 space between words
                         boolean found = false;
+
                         while (stream.charAt(positionOfQuery) == ' ') {
                             positionOfQuery++;
                             found = true;
@@ -272,14 +283,16 @@ public class WebQueryEngine {
 
 
                     }
+
+                    System.out.println("ARRIVEDDDDDDDDDD");
                     while (stream.charAt(positionOfQuery) == ' ') {
                         positionOfQuery++;
                     }
-                    currentWord.append(stream.charAt(positionOfQuery));
                     currentWord.append('"');
+                    positionOfQuery++;
                 }
                 else {
-                    while (positionOfQuery < stream.length() - 1 &&  stream.charAt(positionOfQuery) != ' ') {
+                    while (positionOfQuery < stream.length() &&  stream.charAt(positionOfQuery) != ' ') {
                         currentWord.append(stream.charAt(positionOfQuery));
                         positionOfQuery++;
                     }
@@ -297,19 +310,31 @@ public class WebQueryEngine {
             }
             else
             {
+                System.out.println("Should be here");
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
-                while (positionOfQuery < stream.length() - 1 && stream.charAt(positionOfQuery) != ' ') {
+                while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) != ' ') {
+
+                    if (isOperator(stream.charAt(positionOfQuery)))
+                    {
+                        break;
+                    }
                     currentWord.append(stream.charAt(positionOfQuery));
                     positionOfQuery++;
+                    System.out.println(currentWord.length());
+                    System.out.println(positionOfQuery);
+
+
                 }
                 // rewind if last character of a word is an operator
-                char lastChar = stream.charAt(positionOfQuery - 1);
-                if (isOperator(lastChar)){
-                    currentWord.deleteCharAt(currentWord.length()-1);
-                    positionOfQuery--;
-                }
+//                char lastChar = stream.charAt(positionOfQuery - 1);
+//                System.err.println(lastChar);
+//                if (isOperator(lastChar)){
+//                    System.out.println("shouldnt");
+//                    currentWord.deleteCharAt(currentWord.length()-1);
+//                    positionOfQuery--;
+//                }
             }
 
             return currentWord.toString();
@@ -323,6 +348,7 @@ public class WebQueryEngine {
     public TreeNode parseQuery(String query)
     {
         String t = GetToken(query);
+        System.out.println(t);
         if (t.equals("("))
         {
             TreeNode left = parseQuery(query); // query.substring(0, ?)
@@ -456,6 +482,7 @@ public class WebQueryEngine {
             if (token.length() == 1 && isOperator(token.charAt(0)) )// length will never be null, checked before method call
             {
                 if (isNotActive){
+                    positionOfQuery = savedQueryIndex;
                     return false; // can not have operator or ! directly after !
                 }
                 operatorCount++;
@@ -479,8 +506,17 @@ public class WebQueryEngine {
 
             token = GetToken(query);
         }
+        positionOfQuery = savedQueryIndex;
         return operatorCount + 1 == wordCount;
 
+    }
+
+    /**
+     * Method to reset position of query for testing
+     *
+     */
+    public void resetPositionOfQuery(){
+        positionOfQuery = 0;
     }
 
     private boolean isOperator(char c){
