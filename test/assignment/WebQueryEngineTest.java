@@ -5,6 +5,10 @@ import org.junit.Test;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.LinkedList;
+
 import static org.junit.Assert.assertEquals;
 
 /*
@@ -26,12 +30,6 @@ public class WebQueryEngineTest {
     // This will run before EACH test.
     @BeforeEach
     public void setupEach() {
-
-    }
-
-
-    @Test
-    public void testQuery() {
 
     }
 
@@ -116,9 +114,55 @@ public class WebQueryEngineTest {
         testEngine = new WebQueryEngine();
 
         TreeNode root = testEngine.parseQuery("hello");
-
-
         Assert.assertEquals("hello", root.toString());
+
+        testEngine.resetPositionOfQuery();
+
+        root = testEngine.parseQuery("(hello | cheese)");
+        Assert.assertEquals("|", root.data);
+        Assert.assertEquals("hello", root.left.data);
+        Assert.assertEquals("cheese", root.right.data);
+
+        testEngine.resetPositionOfQuery();
+
+        root = testEngine.parseQuery("(cat & (hello | cheese))");
+        Assert.assertEquals("&", root.data);
+        Assert.assertEquals("cat", root.left.data);
+        Assert.assertEquals("|", root.right.data);
+        Assert.assertEquals("hello", root.right.left.data);
+        Assert.assertEquals("cheese", root.right.right.data);
+
+        testEngine.resetPositionOfQuery();
+
+        root = testEngine.parseQuery("(   !\"cat\"    & (   hello    |    cheese    )   )");
+        Assert.assertEquals("&", root.data);
+        Assert.assertEquals("!\"cat\"", root.left.data);
+        Assert.assertEquals("|", root.right.data);
+        Assert.assertEquals("hello", root.right.left.data);
+        Assert.assertEquals("cheese", root.right.right.data);
+
+
+    }
+
+    @Test
+    public void testQuery(){
+        try {
+            testEngine = WebQueryEngine.fromIndex(
+                    (WebIndex) Index.load("index.db"));
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        } catch (ClassNotFoundException e) {
+            System.err.println(e.getMessage());
+        }
+
+        HashSet<Page> allPages = (HashSet<Page>) testEngine.query("hello");
+
+        allPages = (HashSet<Page>) testEngine.query("(hello | cheese)");
+
+        allPages = (HashSet<Page>) testEngine.query("(cat & (hello | cheese))");
+
+        allPages = (HashSet<Page>) testEngine.query("(   !\"cat\"    & (   hello    |    cheese    )   )");
+        //Assert.assertEquals("hello", root.toString());
     }
 
     @Test

@@ -72,6 +72,14 @@ public class WebCrawler {
 
             System.out.println(count);
 
+            WebIndex index = (WebIndex) handler.getIndex();
+
+            System.out.println(index.wordToID.size());
+            System.out.println(index.IDToWordPositions.size());
+            System.out.println(index.IDtoPage.size());
+            System.out.println(index.IDToWords.size());
+            System.out.println(index.allURLS.size());
+
             handler.getIndex().save("index.db");
         } catch (Exception e) {
             // Bad exception handling :(
@@ -80,7 +88,6 @@ public class WebCrawler {
             System.exit(1);
         }
     }
-
 
     public static URL getLastUrl() //**
     {

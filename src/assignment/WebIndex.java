@@ -16,7 +16,7 @@ public class WebIndex extends Index {
      * Needed for Serialization (provided by Index) - don't remove this!
      */
     private static final long serialVersionUID = 1L;
-    private ArrayList<URL> allURLS;
+    public ArrayList<URL> allURLS;
 
     public HashMap<String, HashSet<Integer>> wordToID;
     public HashMap<Integer, Page> IDtoPage;
