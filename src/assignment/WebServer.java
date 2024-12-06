@@ -71,28 +71,29 @@ public class WebServer {
    */
   private void renderSearchResults(BufferedWriter out,
       HashMap<String, String> params) {
-    String content = "<TITLE>Results</TITLE>" +
+    StringBuilder allContent = new StringBuilder();
+    allContent.append("<TITLE>Results</TITLE>" +
       "<body> <div style='width:800px; margin:0 auto;'>" +
-      "<a href='/'>" + layoutLogo() + "</a>";
+      "<a href='/'>" + layoutLogo() + "</a>");
 
     // Probably add a disclaimer about file links
     Collection<Page> results = engine.query(params.get("query"));
 
     if (results.size() > 0) {
-      content += "<p>Here are the results of your query.<br> " +
+      allContent.append("<p>Here are the results of your query.<br> " +
         "Some browsers don't follow file:// links " +
         "for security reasons so you'll have to paste the link " +
-        "into the URL bar instead of clicking it.</p>";
+        "into the URL bar instead of clicking it.</p>");
     } else {
-      content += "<p>Your query returned no results.</p>";
+      allContent.append("<p>Your query returned no results.</p>");
     }
-    content += "<ul>\n";
+    allContent.append("<ul>\n");
     for (Page p : results) {
-      content += "<li>" + layoutPageContent(p) + "</li>\n";
+      allContent.append("<li>" + layoutPageContent(p) + "</li>\n");
     }
-    content += "</ul>\n" + "</div> </body>";
+    allContent.append("</ul>\n" + "</div> </body>");
 
-    renderResponse(out, content);
+    renderResponse(out, allContent.toString());
   }
 
   /**

@@ -22,22 +22,32 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private Stack<String> stack;
     private URL url;
     private HashSet<URL> currentFoundURLS;
-    private HashMap<String, Double> words;
     private ArrayList<String> allPictures;
 
-    private ArrayList<String> allWords;
+    private StringBuilder words;
     private HashMap<String, HashSet<Integer>> wordPositions;
 
 
+    // Testing variables
+    //private String targetURL = "file://localhost/Users/joyce/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
+    private String targetURL = "file:/Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
+
+    private String currentURL = "";
+
+    // Test helping function
+    private void changeCurrentURL(String newCurrent)
+    {
+        currentURL = newCurrent;
+    }
+
     public CrawlingMarkupHandler() {
-        words = new HashMap<>();
         stack = new Stack<>();
         index = new WebIndex();
         allURLS = new ArrayList<>();
         allPictures = new ArrayList<>();
         currentFoundURLS = new HashSet<>();
         wordPositions = new HashMap<>();
-        allWords = new ArrayList<>();
+        words = new StringBuilder();
         newURLs = new HashSet<>();
     }
 
@@ -50,6 +60,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
     public void setURL(URL url) {
         this.url = url;
+        if (url != null)
+            currentURL = url.toString();
     }
 
     /**
@@ -84,10 +96,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where parsing starts
      */
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
-        words.clear();
+        if (currentURL.equals(targetURL))
+        {
+            System.out.println(currentURL);
+        }
         stack.clear();
         allPictures.clear();
-        allWords.clear();
+        words.setLength(0);
         wordPositions.clear();
         currentFoundURLS.clear();
 
@@ -105,9 +120,21 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
 //        url = WebCrawler.getLastUrl(); // ** just added so url can be added
 
+//        words.clear();
+//        stack.clear();
+//        allPictures.clear();
+//        wordPositions.clear();
+//        currentFoundURLS.clear();
+//        if (currentURL.equals(targetURL))
+//        {
+//            for (String word: allWords)
+//                System.out.println(word);
+//
+//        }
+
         findWordPos();
 
-        index.insertIDToWords(allWords, url);
+        index.insertIDToWords(words.toString(), url);
         index.insertIDToWordPositions(wordPositions, url);
 
 //        currentFoundURLS.clear();
@@ -279,15 +306,46 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             if (Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + ch[i])) {
                 if (i == start + length - 1) {
                     if(sb.length() == 0) continue;
-                    index.insertWordToID(sb.toString().toLowerCase(), url);
-                    allWords.add(sb.toString().toLowerCase());
+
+                    int j = 0;
+                    while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                        sb.deleteCharAt(j);
+                    }
+
+                    j = sb.length()-1;
+                    while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                        sb.deleteCharAt(j);
+                        j--;
+                    }
+
+                    if(sb.length() > 0) {
+                        words.append(sb.toString().toLowerCase() + " ");
+                        index.insertWordToID(sb.toString().toLowerCase(), url);
+                    }
+
                     sb = new StringBuilder();
                 }
                 else {
                     if (Character.isWhitespace(ch[i + 1])) {
                         if(sb.length() == 0) continue;
-                        index.insertWordToID(sb.toString().toLowerCase(), url);
-                        allWords.add(sb.toString().toLowerCase());
+
+                        int j = 0;
+                        while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                            sb.deleteCharAt(j);
+                        }
+
+                        j = sb.length()-1;
+                        while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                            sb.deleteCharAt(j);
+                            j--;
+                        }
+
+
+                        if(sb.length() > 0) {
+                            words.append(sb.toString().toLowerCase() + " ");
+                            index.insertWordToID(sb.toString().toLowerCase(), url);
+                        }
+
                         sb = new StringBuilder();
                     }
                     else {
@@ -297,22 +355,54 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             }
             else if (Character.isWhitespace(ch[i])) {
                 if(sb.length() == 0) continue;
-                index.insertWordToID(sb.toString().toLowerCase(), url);
-                allWords.add(sb.toString().toLowerCase());
+
+                int j = 0;
+                while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                    sb.deleteCharAt(j);
+                }
+
+                j = sb.length()-1;
+                while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                    sb.deleteCharAt(j);
+                    j--;
+                }
+
+                if(sb.length() > 0) {
+                    words.append(sb.toString().toLowerCase() + " ");
+                    index.insertWordToID(sb.toString().toLowerCase(), url);
+                }
+
                 sb = new StringBuilder();
             } else {
                 sb.append(ch[i]);
             }
         }
         if(sb.length() != 0){
-            allWords.add(sb.toString().toLowerCase());
-            index.insertWordToID(sb.toString().toLowerCase(), url);
+
+            int j = 0;
+            while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                sb.deleteCharAt(j);
+            }
+
+            j = sb.length()-1;
+            while (sb.length() > 0 && Pattern.matches("[\\p{Punct}\\p{IsPunctuation}]", "" + sb.charAt(j))) {
+                sb.deleteCharAt(j);
+                j--;
+            }
+
+            if(sb.length() > 0) {
+                words.append(sb.toString().toLowerCase() + " ");
+                index.insertWordToID(sb.toString().toLowerCase(), url);
+            }
         }
     }
 
     private void findWordPos() {
-        for (int i = 0; i < allWords.size(); i++) {
-            String word = allWords.get(i);
+        int i = 0;
+        Scanner scanner = new Scanner(words.toString());
+
+        while (scanner.hasNext()) {
+            String word = scanner.next();
 
             if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
@@ -322,6 +412,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
             else {
                 wordPositions.get(word).add(i);
             }
+
+            i += word.length();
         }
+
+        scanner.close();
     }
 }

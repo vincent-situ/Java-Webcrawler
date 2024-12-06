@@ -155,18 +155,70 @@ public class WebQueryEngineTest {
             System.err.println(e.getMessage());
         }
 
-        HashSet<Page> allPages = (HashSet<Page>) testEngine.query("hello");
+        HashSet<Page> allPages;
+
+        allPages = (HashSet<Page>) testEngine.query("hello");
 
         allPages = (HashSet<Page>) testEngine.query("(hello | cheese)");
 
         allPages = (HashSet<Page>) testEngine.query("(cat & (hello | cheese))");
 
         allPages = (HashSet<Page>) testEngine.query("(   !\"cat\"    & (   hello    |    cheese    )   )");
+
+        allPages = (HashSet<Page>) testEngine.query("\"\"");
+
+        allPages = (HashSet<Page>) testEngine.query("\"hi\"\"hello\"");
+        allPages = (HashSet<Page>) testEngine.query("\"hi\" \"hello\"");
+
+        allPages = (HashSet<Page>) testEngine.query("\"hi\"hello");
+        allPages = (HashSet<Page>) testEngine.query("hi hello");
+        allPages = (HashSet<Page>) testEngine.query("hi hello bye");
+        allPages = (HashSet<Page>) testEngine.query("hi \"hello\" bye");
+
+        allPages = (HashSet<Page>) testEngine.query("hi !yes");
+        allPages = (HashSet<Page>) testEngine.query("\"hi\" !yes");
+        allPages = (HashSet<Page>) testEngine.query("\"hi\" &!yes");
+
+        allPages = (HashSet<Page>) testEngine.query("\"and\" \"this\"");
+
+        allPages = (HashSet<Page>) testEngine.query("(a & \" b b b\") |                  \t !c");
+        allPages = (HashSet<Page>) testEngine.query("(\" a-'a \" & \" b b b\") |                  \t !c");
         //Assert.assertEquals("hello", root.toString());
     }
 
     @Test
     public void testValidQuery() {
+        try {
+            testEngine = WebQueryEngine.fromIndex(
+                    (WebIndex) Index.load("index.db"));
+        } catch (IOException e) {
+            System.err.println(e.getMessage());
+        } catch (ClassNotFoundException e) {
+            System.err.println(e.getMessage());
+        }
+
+        Assert.assertEquals(true, testEngine.validQuery("Hello"));
+        Assert.assertEquals(true, testEngine.validQuery("\"Hello\""));
+
+        Assert.assertEquals(false, testEngine.validQuery("\"Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("Hello\""));
+
+
+        Assert.assertEquals(true, testEngine.validQuery("(Hello | Hello)"));
+        Assert.assertEquals(true, testEngine.validQuery("  (    Hello    |   Hello)  "   ));
+
+        Assert.assertEquals(false, testEngine.validQuery(")(Hello)"));
+        Assert.assertEquals(false, testEngine.validQuery("(Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("Hello)"));
+        Assert.assertEquals(false, testEngine.validQuery("(Hello)"));
+
+        Assert.assertEquals(false, testEngine.validQuery("(Hello | Hello Hello)"));
+        Assert.assertEquals(false, testEngine.validQuery("(Hello | |)"));
+        Assert.assertEquals(false, testEngine.validQuery("(Hello & &)"));
+        Assert.assertEquals(false, testEngine.validQuery("Hello Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("!Hello Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("!Hello Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("\"Hello\" Hello"));
 
     }
 

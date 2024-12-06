@@ -20,7 +20,7 @@ public class WebIndex extends Index {
 
     public HashMap<String, HashSet<Integer>> wordToID;
     public HashMap<Integer, Page> IDtoPage;
-    public HashMap<Integer, ArrayList<String>> IDToWords;
+    public HashMap<Integer, String> IDToWords;
     public HashMap<Integer, HashMap<String, HashSet<Integer>>> IDToWordPositions;
 
     private int IDiterator;
@@ -59,7 +59,7 @@ public class WebIndex extends Index {
         else wordToID.get(word).add(pageID);
     }
 
-    public void insertIDToWords(ArrayList<String> allWords, URL url) {
+    public void insertIDToWords(String allWords, URL url) {
         int pageID = getID(url);
         if (pageID == -1) {
             insertIDToPage(url);

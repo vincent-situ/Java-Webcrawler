@@ -13,9 +13,9 @@ import org.attoparser.config.ParseConfiguration;
  */
 public class WebCrawler {
     /**
-    * The WebCrawler's main method starts crawling a set of pages.  You can change this method as
-    * you see fit, as long as it takes URLs as inputs and saves an Index at "index.db".
-    */
+     * The WebCrawler's main method starts crawling a set of pages.  You can change this method as
+     * you see fit, as long as it takes URLs as inputs and saves an Index at "index.db".
+     */
     private static URL lastUrl; //** for CrawlingMarkupHandler to access
     private static HashSet<URL> visited = new HashSet<>();
 
@@ -70,15 +70,15 @@ public class WebCrawler {
 
             }
 
-            //System.out.println(count);
+            System.out.println(count);
 
             WebIndex index = (WebIndex) handler.getIndex();
 
-            //System.out.println(index.wordToID.size());
-            //System.out.println(index.IDToWordPositions.size());
-            //System.out.println(index.IDtoPage.size());
-            //System.out.println(index.IDToWords.size());
-            //System.out.println(index.allURLS.size());
+            System.out.println(index.wordToID.size());
+            System.out.println(index.IDToWordPositions.size());
+            System.out.println(index.IDtoPage.size());
+            System.out.println(index.IDToWords.size());
+            System.out.println(index.allURLS.size());
 
             handler.getIndex().save("index.db");
         } catch (Exception e) {

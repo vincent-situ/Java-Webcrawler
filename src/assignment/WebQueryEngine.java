@@ -39,6 +39,7 @@ public class WebQueryEngine {
     public Collection<Page> query(String query) {
         // TODO: Implement this!
         resetPositionOfQuery();
+        query = query.toLowerCase();
 
         HashSet<Page> urls = new HashSet<>();
 
@@ -102,23 +103,41 @@ public class WebQueryEngine {
 
         StringBuilder sb = new StringBuilder();
         sb.append(query.charAt(0));
+
+        for (int i = 1; i < query.length(); i++) {
+            if (Character.isWhitespace(query.charAt(i)) && Character.isLetterOrDigit(query.charAt(i-1)) && Character.isLetterOrDigit(query.charAt(i+1))) {
+                sb.append(" ");
+            }
+            else if (Character.isWhitespace(query.charAt(i))) {
+                continue;
+            }
+            else {
+                sb.append(query.charAt(i));
+            }
+        }
+
+        query = sb.toString();
+        sb = new StringBuilder();
+
+
+        sb.append(query.charAt(0));
         boolean inQuotes = sb.charAt(0) == '"';
         boolean twoWords = false;
         for (int i = 1; i < query.length(); i++) {
             if (!inQuotes) {
-                if (query.charAt(i - 1) == '"' && (query.charAt(i) == '(' || !isOperator(query.charAt(i)))) {
+                if (query.charAt(i - 1) == '"' && (query.charAt(i) == '(' || Character.isLetterOrDigit(query.charAt(i)))) {
                     sb.append("&");
                 }
 
-                if (query.charAt(i) == '"' && (query.charAt(i - 1) == ')' || !isOperator(query.charAt(i - 1)))) {
+                if (query.charAt(i) == '"' && (query.charAt(i - 1) == ')' || Character.isLetterOrDigit(query.charAt(i-1)))) {
                     sb.append("&");
                 }
 
-                if (!isOperator(query.charAt(i - 1)) && query.charAt(i) == '(') {
+                if (Character.isLetterOrDigit(query.charAt(i-1)) && query.charAt(i) == '(') {
                     sb.append("&");
                 }
 
-                if (!isOperator(query.charAt(i)) && query.charAt(i - 1) == ')') {
+                if (Character.isLetterOrDigit(query.charAt(i)) && query.charAt(i - 1) == ')') {
                     sb.append("&");
                 }
 
@@ -130,7 +149,7 @@ public class WebQueryEngine {
                     sb.append("&");
                 }
 
-                if (!isOperator(query.charAt(i - 1)) && query.charAt(i) == '!') {
+                if (Character.isLetterOrDigit(query.charAt(i-1)) && query.charAt(i) == '!') {
                     sb.append("&");
                 }
 
@@ -144,14 +163,16 @@ public class WebQueryEngine {
                 }
             }
 
-//            if (!twoWords) {
-//                sb.append(query.charAt(i));
-//            }
+            if (!twoWords) {
+                sb.append(query.charAt(i));
+            }
             twoWords = false;
             if (query.charAt(i) == '"') {
                 inQuotes = !inQuotes;
             }
         }
+
+        System.out.println(sb.toString());
 
 //        String tokens[] = sb.toString().split("\\s+");
 
@@ -228,17 +249,22 @@ public class WebQueryEngine {
                     for (Integer currentID : URLIDs) {
                         Page found = idx.IDtoPage.get(currentID);
                         HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
-                        ArrayList<String> wordList = idx.IDToWords.get(currentID);
+                        String wordList = idx.IDToWords.get(currentID);
                         HashSet<Integer> actualPositions = wordPositions.get(words[0]);
 
                         for (int position : actualPositions) {
                             boolean breaker = false;
-                            for (int i = 0; i < words.length; i++) {
-                                if (!(wordList.get(position + i).equals(words[i]))) {
-                                    breaker = true;
-                                    break;
-                                }
-                            }
+                            Scanner wordChecker = new Scanner(wordList);
+
+                            
+//                            for (int i = 0; i < words.length; i++) {
+//                                if (!(wordList.get(position + i).equals(words[i]))) {
+//                                    breaker = true;
+//                                    break;
+//                                }
+//                            }
+
+
                             if (breaker) {
                                 continue;
                             }
@@ -277,7 +303,7 @@ public class WebQueryEngine {
                     for (Integer currentID : URLIDs) {
                         Page found = idx.IDtoPage.get(currentID);
                         HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
-                        ArrayList<String> wordList = idx.IDToWords.get(currentID);
+                        String wordList = idx.IDToWords.get(currentID);
                         HashSet<Integer> actualPositions = wordPositions.get(words[0]);
 
                         if (actualPositions != null)
@@ -285,10 +311,10 @@ public class WebQueryEngine {
                             for (int position : actualPositions) {
                                 boolean breaker = false;
                                 for (int i = 0; i < words.length; i++) {
-                                    if (!(wordList.get(position + i).equals(words[i]))) {
-                                        breaker = true;
-                                        break;
-                                    }
+//                                    if (!(wordList.get(position + i).equals(words[i]))) {
+//                                        breaker = true;
+//                                        break;
+//                                    }
                                 }
                                 if (breaker) {
                                     continue;
@@ -596,8 +622,9 @@ public class WebQueryEngine {
     }
     */
 
+    // make this private later
     // Intended to be used before parsing
-    private boolean validQuery(String query) {
+    public boolean validQuery(String query) {
         int parenthesisCount = 0;
         int quotationCount = 0;
 
