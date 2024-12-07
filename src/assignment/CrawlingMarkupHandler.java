@@ -7,7 +7,6 @@ import java.util.regex.Pattern;
 
 import org.attoparser.simple.*;
 
-// 100 MB memory
 /**
  * A markup handler which is called by the Attoparser markup parser as it parses the input;
  * responsible for building the actual web index.
@@ -34,16 +33,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     //private String targetURL = "file://localhost/Users/joyce/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
     // Marie Macbook
     //private String targetURL = "file:/Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
-    // Vincent pc
+    // Vincent PC
     private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
-
     private String currentURL = "";
-
-    // Test helping function
-    private void changeCurrentURL(String newCurrent)
-    {
-        currentURL = newCurrent;
-    }
 
     public CrawlingMarkupHandler() {
         stack = new Stack<>();
@@ -78,8 +70,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         for (URL u : newURLs) {
             urls.add(u);
         }
-//        newURLs.clear();
-//        System.out.println(urls);
         return urls;
     }
 
@@ -101,14 +91,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where parsing starts
      */
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
-        if (currentURL.equals(targetURL))
-        {
-            //System.out.println(currentURL);
-        }
-        stack = new Stack<>(); //.clear();
-        allPictures = new ArrayList<>(); //.clear();
-        words = new StringBuilder();//.setLength(0);
-        wordPositions = new HashMap<>(); //.clear();
+        stack = new Stack<>();
+        allPictures = new ArrayList<>();
+        words = new StringBuilder();
+        wordPositions = new HashMap<>();
         currentFoundURLS = new HashSet<>();
 
     }
@@ -123,40 +109,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where the parsing ends
      */
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
-//        url = WebCrawler.getLastUrl(); // ** just added so url can be added
-
-//        words.clear();
-//        stack.clear();
-//        allPictures.clear();
-//        wordPositions.clear();
-//        currentFoundURLS.clear();
-
         findWordPos();
 
-
-
-        //System.out.println(wordPositions.size());
         index.insertIDToWords(words.toString(), url);
         index.insertIDToWordPositions(wordPositions, url);
-
-//        currentFoundURLS.clear();
-//        words.clear();
-//        allPictures.clear();
-        if (currentURL.equals(targetURL))
-        {
-            Scanner testOut = new Scanner(words.toString());
-            //while(testOut.hasNext())
-            //System.out.println(testOut.next());
-            System.out.println(wordPositions.size() + " SSSSSSS");
-            System.out.println(wordPositions.get("blatant").size() + " NNNNNNN");
-            System.out.println(index.IDiterator + "DDDDDD");
-            System.out.println(wordPositions.get("blatant").size() + "ZZZZZZZZ");
-            System.out.println(index.IDToWordPositions.get(69).size() + "HHHHHHHHH");
-
-            System.out.println(index.IDToWords.get(69));
-
-
-        }
     }
 
     /**
@@ -167,70 +123,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param line        the line in the document where this elements appears
      * @param col         the column in the document where this element appears
      */
-//    public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-//
-//        if (!allURLS.contains(url)) {
-//            allURLS.add(url);
-//        }
-//
-//        stack.push(elementName);
-//
-////        System.out.println("xxxxxxxxxxxxxxxxxxxxx");
-////        System.out.println(attributes);
-//
-//        if (attributes == null) {
-//            return;
-//        }
-//
-//        for (String key : attributes.keySet()) {
-//            String value = attributes.get(key);
-//
-//            if (key.equalsIgnoreCase("href")) {
-//                try {
-//                    if (!value.startsWith("http://") && !value.startsWith("https://")) {
-//                        value = "http://" + value;
-//                    }
-//
-//                    URL url = new URL(value);
-//                    newURLs.add(url);
-//                    currentFoundURLS.add(url);
-//                } catch (MalformedURLException e) {
-//                    System.err.println("Invalid URL: " + value);
-//                    e.printStackTrace();
-//                }
-//            }
-//
-//            // ** Can add more checks for other attributes if necessary later
-//        }
-//
-//
-//
-//        //** Checking for images
-//        if (elementName.equals("img")) {
-//            allPictures.add(attributes.get("src"));
-//
-//            // ** Alternate words to the image if not loaded on website properly. I think this can be treated as extra words
-//            if (attributes.get("alt") != null) {
-//                String[] altWords = attributes.get("alt").split(" ");
-//                for (String singleWord : altWords) {
-//                    if (words.containsKey(singleWord)) {
-//                        words.put(singleWord, words.get(singleWord) + 1.0);
-//                    } else {
-//                        words.put(singleWord, 1.0);
-//                    }
-//                }
-//            }
-//
-//
-//        }
-//    }
-
     @Override
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-//        if (!allURLS.contains(url)) {
-//            allURLS.add(url);
-//        }
-
         stack.push(elementName);
 
         if (attributes != null && ( attributes.containsKey("href") || attributes.containsKey("HREF"))) {
@@ -247,25 +141,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     try {
                         URI urli = URI.create(url.toString());
                         URL foundURL = urli.resolve(href).normalize().toURL();
-//                        URL foundURL = new URL(url.toString() + href);
-
 
                         File f = new File(foundURL.getFile());
                         if(!f.exists()){
                             return;
                         }
 
-//                        if (!index.getVisitedURLS().contains(foundURL)) {
-//                            if (foundURL.toString().endsWith("html")) {
-//                                index.addVisitedURL(foundURL);
-//                                newURLs.add(foundURL);
-//                                currentFoundURLS.add(foundURL);
-//                            }
-//                        }
-
                         if (!allURLS.contains(foundURL)) {
-
-                            //System.out.println(foundURL);
                             currentFoundURLS.add(foundURL);
                             allURLS.add(foundURL);
                             newURLs.add(foundURL);
@@ -298,9 +180,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         if (!stack.isEmpty() && stack.peek().equals(elementName)) {
             stack.pop();
         }
-//        } else {
-//            System.err.println("unmatched closing tag"); //** this should never happen because the spec says single tags still call open and close
-//        }
     }
 
     /**
@@ -421,29 +300,18 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         while (scanner.hasNext()) {
             String word = scanner.next();
 
-            if (currentURL.equals(targetURL))
-            {
-                //System.out.println(word);
-            }
-
             if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
                 toAdd.add(i);
                 wordPositions.put(word, toAdd);
-                if (currentURL.equals(targetURL))
-                System.out.println("C " + word);
             }
             else {
                 wordPositions.get(word).add(i);
-                if (currentURL.equals(targetURL))
-                System.out.println("D " + word);
-
             }
 
             i += word.length() + 1;
         }
-        if (currentURL.equals(targetURL))
-        System.out.println("EEE " + wordPositions.size());
+
         scanner.close();
     }
 }

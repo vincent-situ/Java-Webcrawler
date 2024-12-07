@@ -38,12 +38,6 @@ public class WebQueryEngine {
      */
     public Collection<Page> query(String query) {
 
-        for (int i = 1; i < 92; i++)
-        {
-            System.err.println(i);
-            System.err.println(idx.IDToWordPositions.get(i).size());
-        }
-        // TODO: Implement this!
         resetPositionOfQuery();
         query = query.toLowerCase();
 
@@ -94,19 +88,6 @@ public class WebQueryEngine {
             return allURLS;
         }
 
-//        if (!validQuery(query))
-//        {
-//            System.out.println("NOT VALID QUERY");
-//            HashSet<Page> allURLS = new HashSet<>();
-//            ArrayList<URL> temp = idx.getAllURLS();
-//
-//            for (URL url : temp) {
-//                allURLS.add(new Page(url));
-//            }
-//
-//            return allURLS;
-//        }
-
         StringBuilder sb = new StringBuilder();
         sb.append(query.charAt(0));
 
@@ -115,7 +96,7 @@ public class WebQueryEngine {
                 sb.append(" ");
             }
             else if (Character.isWhitespace(query.charAt(i))) {
-                continue;
+
             }
             else {
                 sb.append(query.charAt(i));
@@ -178,36 +159,19 @@ public class WebQueryEngine {
             }
         }
 
-        System.out.println(sb.toString());
+        if (!validQuery(sb.toString()))
+        {
+            HashSet<Page> allURLS = new HashSet<>();
+            ArrayList<URL> temp = idx.getAllURLS();
 
-//        String tokens[] = sb.toString().split("\\s+");
+            for (URL url : temp) {
+                allURLS.add(new Page(url));
+            }
 
-        //String regex = "\\s+|[&|!()]|\"[^\"]*\"|[^&|!()\\s\"]+";
-        //String[] tokens = sb.toString().split(regex);
-
-        TreeNode root = parseQuery(query);
-        //TreeNode root = parseQuery(sb.toString());
-        System.out.println(query + "IIIIIIIIIIII");
-        //System.out.println(root.left);
-        //System.out.println(root.right);
-
-//        if (root.left == null && root.right == null) {
-//            HashSet<Integer> URLIDs = idx.wordToID.get(root.data);
-//
-//            HashSet<Page> foundPages = new HashSet<>();
-//            if (URLIDs != null && URLIDs.size() != 0)
-//            {
-//                for (Integer currentID : URLIDs) {
-//                    foundPages.add(idx.IDtoPage.get(currentID));
-//                }
-//            }
-//
-//
-//            return foundPages;
-//        }
-
+            return allURLS;
+        }
+        TreeNode root = parseQuery(sb.toString());
         foundURLS = traverseNode(root);
-
         urls = foundURLS;
 
         return urls;
@@ -218,10 +182,8 @@ public class WebQueryEngine {
             return new HashSet<>();
         HashSet<Page> left = traverseNode(given.left);
         HashSet<Page> right = traverseNode(given.right);
-        System.out.println(given.data + " EEEEEEEEEEE");
-        //HashSet<Page> currentPages = new HashSet<>();
+
         if (isOperator(given.data.charAt(0))) {
-            System.out.println(given.data + "QQQQQQQQQQQQQQQ");
             // And operator
             if (given.data.charAt(0) == '&') {
                 if (left.size() < right.size()) {
@@ -237,14 +199,12 @@ public class WebQueryEngine {
             }
         } else {
             // Not query
-            System.out.println(given.data + "JJJJJJJJJJJ");
             if (given.data.charAt(0) == '!') {
                 HashSet<Page> allPages = new HashSet<>();
 
                 for (Integer id : idx.IDtoPage.keySet()) {
                     allPages.add(idx.IDtoPage.get(id));
                 }
-                System.out.println(allPages.size() + "JJJJJJJJJJJ");
                 if (given.data.charAt(1) == '"') // Not phrase query
                 {
                     String[] words = given.data.substring(2, given.data.length() - 1).split(" ");
@@ -263,9 +223,7 @@ public class WebQueryEngine {
                                 for (int position : actualPositions) {
                                     boolean breaker = false;
                                     Scanner wordChecker = new Scanner(wordList.substring(position));
-                                    System.out.println(position);
 
-                                    System.out.println(wordList.substring(position));
                                     for (int i = 0; i < words.length; i++) {
                                         if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
                                             breaker = true;
@@ -306,11 +264,8 @@ public class WebQueryEngine {
             } else if (given.data.charAt(0) == '"') { //phrase
                 //  "word word word"
                 String[] words = given.data.substring(1, given.data.length() - 1).split(" ");
-                System.out.println(words[0]);
-                //System.out.println(words[1]);
-                //System.out.println(words[2]);
+
                 HashSet<Integer> URLIDs = idx.wordToID.get(words[0]);
-                System.out.println(URLIDs.size());
 
                 HashSet<Page> foundPages = new HashSet<>();
                 if (URLIDs != null) {
@@ -324,9 +279,7 @@ public class WebQueryEngine {
                             for (int position : actualPositions) {
                                 boolean breaker = false;
                                 Scanner wordChecker = new Scanner(wordList.substring(position));
-                                System.out.println(position);
 
-                                System.out.println(wordList.substring(position));
                                 for (int i = 0; i < words.length; i++) {
                                     if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
                                         breaker = true;
@@ -368,15 +321,11 @@ public class WebQueryEngine {
     }
 
     // Make private later
-    //int runCounter = 0;
     public String GetToken(String stream) {
-        //runCounter += 1;
-        //System.out.println("ran: " + runCounter);
-        //System.out.println("stream: " + stream);
-        //System.out.println(positionOfQuery + " " + stream.length());
+
         if (positionOfQuery > stream.length() - 1)
         {
-            //System.out.println("RETURN NULL");
+            // There are no more tokens to parse
             return null;
         }
 
@@ -387,7 +336,6 @@ public class WebQueryEngine {
 
         String c = stream.substring(positionOfQuery, positionOfQuery + 1); //first character in stream;
 
-        //System.out.println("c: " + c);
         if (c.equals("&")) {
             positionOfQuery++;
             while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) == ' ') {
@@ -413,7 +361,6 @@ public class WebQueryEngine {
             }
             return ")";
         } else {
-            //System.out.println("PPPPPPPPPPPPP");
             StringBuilder currentWord = new StringBuilder();
 
             if (stream.charAt(positionOfQuery) == '"') {
@@ -442,7 +389,6 @@ public class WebQueryEngine {
 
                 }
 
-                //System.out.println("ARRIVEDDDDDDDDDD");
                 while (stream.charAt(positionOfQuery) == ' ') {
                     positionOfQuery++;
                 }
@@ -490,14 +436,12 @@ public class WebQueryEngine {
 
                     }
 
-                    //System.out.println("ARRIVEDDDDDDDDDD");
                     while (stream.charAt(positionOfQuery) == ' ') {
                         positionOfQuery++;
                     }
                     currentWord.append('"');
                     positionOfQuery++;
                 } else if (stream.charAt(positionOfQuery) == '!'){
-                    System.out.println(positionOfQuery);
                     return "!";
                 } else {
                     while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) != ' ') {
@@ -515,7 +459,6 @@ public class WebQueryEngine {
 
 
             } else {
-                //System.out.println("Should be here");
                 currentWord.append(stream.charAt(positionOfQuery));
                 positionOfQuery++;
 
@@ -526,25 +469,10 @@ public class WebQueryEngine {
                     }
                     currentWord.append(stream.charAt(positionOfQuery));
                     positionOfQuery++;
-                    //System.out.println(currentWord.length());
-                    //System.out.println(positionOfQuery);
-
 
                 }
-                // rewind if last character of a word is an operator
-//                char lastChar = stream.charAt(positionOfQuery - 1);
-//                System.err.println(lastChar);
-//                if (isOperator(lastChar)){
-//                    System.out.println("shouldnt");
-//                    currentWord.deleteCharAt(currentWord.length()-1);
-//                    positionOfQuery--;
-//                }
             }
-            //System.out.println(currentWord.toString() + " GGGGGGGGGG");
             return currentWord.toString();
-//            read until blank or operator;
-//            rewind the stream one character if it was an operator
-//            return a Token that contains a reference to the word;
         }
     }
 
@@ -552,102 +480,24 @@ public class WebQueryEngine {
     public TreeNode parseQuery(String query) {
 
         String t = GetToken(query);
-        //System.out.println("AHHHHH " + t);
-        //System.out.println(positionOfQuery);
         if (t.equals("(")) {
-            TreeNode left = parseQuery(query); // query.substring(0, ?)
-            //System.out.println(left.data + " 2");
-            String op = GetToken(query); // get the binary operator: AND or OR
-            //System.out.println(op + " 3");
-            TreeNode right = parseQuery(query); // query.substring(?)
-            //System.out.println(right.data + " 4");
-
-            GetToken(query); // read the remaining Right Parens
+            TreeNode left = parseQuery(query);
+            String op = GetToken(query);
+            TreeNode right = parseQuery(query);
+            GetToken(query);
 
             TreeNode node = new TreeNode(op);
             node.left = left;
             node.right = right;
             return node;
-        } else if (t.charAt(0) == '!' || t.charAt(0) == '"' || (t.charAt(0) >= 97 && t.charAt(0) <= 122) || (t.charAt(0) >= 65 && t.charAt(0) <= 90))//is word // not 100% sure this doesnt return a word
-
-        {
-            //System.out.println(t + " 1");
-
+        } else if (t.charAt(0) == '!' || t.charAt(0) == '"' || (t.charAt(0) >= 97 && t.charAt(0) <= 122) || (t.charAt(0) >= 65 && t.charAt(0) <= 90)){
             return new TreeNode(t);
-            //return makeWord(t); // return a simple word as a query
         } else {
             System.err.println("A parse error has occurred!");
-// a parse error has occurred; do something
         }
 
         return new TreeNode("x");
     }
-
-
-    /*
-    private TreeNode parseQuery(String[] tokens) {
-        List<String> output = new ArrayList<>();
-        Stack<String> operators = new Stack<>();
-
-        for (int i = 0; i < tokens.length; i++) {
-            switch (tokens[i]) {
-                case "&":
-                case "|":
-                case "!":
-                    while (!operators.empty()) {
-                        output.add(operators.pop());
-                    }
-                    operators.push(tokens[i]);
-                    break;
-                case "(":
-                    operators.push(tokens[i]);
-                    break;
-                case ")":  // "cheese mice and cats" & ("cat" ! "cats")
-                    // ("cats")
-                    while (!operators.empty() && operators.peek().equals("(")) {
-                        output.add(operators.pop());
-                    }
-                    if (!operators.empty()) {
-                        operators.pop();
-                    }
-                    break;
-                default:
-                    output.add(tokens[i]);
-            }
-        }
-        while (!operators.empty()) {
-            if (operators.peek().equals("(")) {
-                operators.pop();
-                continue;
-            }
-            output.add(operators.pop());
-        }
-
-        return buildTree(output);
-    }
-    */
-
-    /*
-    private TreeNode buildTree(List<String> postfix) {
-        Stack<TreeNode> stack = new Stack<>();
-
-        for (String token : postfix) {
-            if (token.matches("[A-Za-z0-9]+")) { //assume tokens are alphanumeric for now, if not: use/change isOperator
-                stack.push(new TreeNode(token));
-            } else {
-
-                TreeNode right = stack.pop();
-                TreeNode left = stack.pop();
-                TreeNode node = new TreeNode(token);
-                node.left = left;
-                node.right = right;
-                stack.push(node);
-            }
-        }
-
-        return stack.pop();
-    }
-    */
 
     // make this private later
     // Intended to be used before parsing
@@ -687,10 +537,7 @@ public class WebQueryEngine {
         positionOfQuery = 0;
         // & | ) ( "hello !hello hello
         String token = GetToken(query);
-        //System.out.println();
-        //System.out.println();
         while (token != null) {
-            System.out.println(token);
             if (token.length() == 1 && ( token.charAt(0) == '|' || token.charAt(0) == '&' ))// length will never be null, checked before method call
             {
                 if (isNotActive) {

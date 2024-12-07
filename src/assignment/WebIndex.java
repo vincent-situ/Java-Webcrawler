@@ -63,6 +63,7 @@ public class WebIndex extends Index {
         int pageID = getID(url);
         if (pageID == -1) {
             insertIDToPage(url);
+            pageID = getID(url);
         }
 
         IDToWords.put(pageID, allWords);
@@ -70,22 +71,11 @@ public class WebIndex extends Index {
 
     public void insertIDToWordPositions(HashMap<String, HashSet<Integer>> wordPositions, URL url) {
         int pageID = getID(url);
-        System.err.println("CURRENT" + pageID);
         if (pageID == -1) {
             insertIDToPage(url);
+            pageID = getID(url);
         }
-        //System.err.println(wordPositions.size());
         IDToWordPositions.put(pageID, wordPositions );
-
-        for (int i = 1; i < pageID; i++)
-        {
-            //System.err.print(i + ": " + IDToWordPositions.get(i).size()) ;
-            //System.err.println();
-            //System.err.println(index.IDToWordPositions.get(i).size());
-        }
-
-
-        System.err.println(wordPositions.size());
     }
 
     private void insertIDToPage(URL url) {
