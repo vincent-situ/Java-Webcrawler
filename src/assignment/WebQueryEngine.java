@@ -37,6 +37,12 @@ public class WebQueryEngine {
      * @return A collection of web pages satisfying the query.
      */
     public Collection<Page> query(String query) {
+
+        for (int i = 1; i < 92; i++)
+        {
+            System.err.println(i);
+            System.err.println(idx.IDToWordPositions.get(i).size());
+        }
         // TODO: Implement this!
         resetPositionOfQuery();
         query = query.toLowerCase();
@@ -181,24 +187,24 @@ public class WebQueryEngine {
 
         TreeNode root = parseQuery(query);
         //TreeNode root = parseQuery(sb.toString());
-        //System.out.println(query);
+        System.out.println(query);
         //System.out.println(root.left);
         //System.out.println(root.right);
 
-        if (root.left == null && root.right == null) {
-            HashSet<Integer> URLIDs = idx.wordToID.get(root.data);
-
-            HashSet<Page> foundPages = new HashSet<>();
-            if (URLIDs != null && URLIDs.size() != 0)
-            {
-                for (Integer currentID : URLIDs) {
-                    foundPages.add(idx.IDtoPage.get(currentID));
-                }
-            }
-
-
-            return foundPages;
-        }
+//        if (root.left == null && root.right == null) {
+//            HashSet<Integer> URLIDs = idx.wordToID.get(root.data);
+//
+//            HashSet<Page> foundPages = new HashSet<>();
+//            if (URLIDs != null && URLIDs.size() != 0)
+//            {
+//                for (Integer currentID : URLIDs) {
+//                    foundPages.add(idx.IDtoPage.get(currentID));
+//                }
+//            }
+//
+//
+//            return foundPages;
+//        }
 
         foundURLS = traverseNode(root);
 
@@ -212,7 +218,7 @@ public class WebQueryEngine {
             return new HashSet<>();
         HashSet<Page> left = traverseNode(given.left);
         HashSet<Page> right = traverseNode(given.right);
-
+        System.out.println(given.data);
         //HashSet<Page> currentPages = new HashSet<>();
         if (isOperator(given.data.charAt(0))) {
             // And operator
@@ -252,26 +258,28 @@ public class WebQueryEngine {
                         String wordList = idx.IDToWords.get(currentID);
                         HashSet<Integer> actualPositions = wordPositions.get(words[0]);
 
-                        for (int position : actualPositions) {
-                            boolean breaker = false;
-                            Scanner wordChecker = new Scanner(wordList);
-
-                            
-//                            for (int i = 0; i < words.length; i++) {
-//                                if (!(wordList.get(position + i).equals(words[i]))) {
-//                                    breaker = true;
-//                                    break;
-//                                }
-//                            }
+                        if (actualPositions != null) {
+                            for (int position : actualPositions) {
+                                boolean breaker = false;
+                                Scanner wordChecker = new Scanner(wordList.substring(position));
 
 
-                            if (breaker) {
-                                continue;
+                                for (int i = 0; i < words.length; i++) {
+                                    if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
+                                        breaker = true;
+                                        break;
+                                    }
+                                }
+
+
+                                if (breaker) {
+                                    continue;
+                                }
+
+                                foundPages.add(found);
+                                break;
+
                             }
-
-                            foundPages.add(found);
-                            break;
-
                         }
 
                     }
@@ -295,27 +303,42 @@ public class WebQueryEngine {
             } else if (given.data.charAt(0) == '"') { //phrase
                 //  "word word word"
                 String[] words = given.data.substring(1, given.data.length() - 1).split(" ");
-
+                System.out.println(words[0]);
+                //System.out.println(words[1]);
+                //System.out.println(words[2]);
                 HashSet<Integer> URLIDs = idx.wordToID.get(words[0]);
+                System.out.println(URLIDs.size());
 
                 HashSet<Page> foundPages = new HashSet<>();
                 if (URLIDs != null) {
                     for (Integer currentID : URLIDs) {
+                        System.out.println(currentID + "GGGGGGGG");
                         Page found = idx.IDtoPage.get(currentID);
                         HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
                         String wordList = idx.IDToWords.get(currentID);
+                        System.out.println(wordList);
+                        System.out.println(idx.IDToWordPositions.get(69).size());
+                        System.out.println(idx.IDToWords.get(69));
+                        System.out.println(wordPositions.size() + "SIZEEEEE");
+                        System.out.println(found.getURL().toString());
                         HashSet<Integer> actualPositions = wordPositions.get(words[0]);
+                        System.out.println(actualPositions.size());
 
                         if (actualPositions != null)
                         {
                             for (int position : actualPositions) {
                                 boolean breaker = false;
+                                Scanner wordChecker = new Scanner(wordList.substring(position));
+                                System.out.println(position);
+
+                                System.out.println(wordList.substring(position));
                                 for (int i = 0; i < words.length; i++) {
-//                                    if (!(wordList.get(position + i).equals(words[i]))) {
-//                                        breaker = true;
-//                                        break;
-//                                    }
+                                    if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
+                                        breaker = true;
+                                        break;
+                                    }
                                 }
+
                                 if (breaker) {
                                     continue;
                                 }

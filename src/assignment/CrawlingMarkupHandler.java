@@ -29,8 +29,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
 
     // Testing variables
+
+    // Vincent Laptop
     //private String targetURL = "file://localhost/Users/joyce/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
-    private String targetURL = "file:/Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
+    // Marie Macbook
+    //private String targetURL = "file:/Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
+    // Vincent pc
+    private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
 
     private String currentURL = "";
 
@@ -98,13 +103,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
         if (currentURL.equals(targetURL))
         {
-            System.out.println(currentURL);
+            //System.out.println(currentURL);
         }
-        stack.clear();
-        allPictures.clear();
-        words.setLength(0);
-        wordPositions.clear();
-        currentFoundURLS.clear();
+        stack = new Stack<>(); //.clear();
+        allPictures = new ArrayList<>(); //.clear();
+        words = new StringBuilder();//.setLength(0);
+        wordPositions = new HashMap<>(); //.clear();
+        currentFoundURLS = new HashSet<>();
 
     }
 
@@ -125,21 +130,33 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 //        allPictures.clear();
 //        wordPositions.clear();
 //        currentFoundURLS.clear();
-//        if (currentURL.equals(targetURL))
-//        {
-//            for (String word: allWords)
-//                System.out.println(word);
-//
-//        }
 
         findWordPos();
 
+
+
+        //System.out.println(wordPositions.size());
         index.insertIDToWords(words.toString(), url);
         index.insertIDToWordPositions(wordPositions, url);
 
 //        currentFoundURLS.clear();
 //        words.clear();
 //        allPictures.clear();
+        if (currentURL.equals(targetURL))
+        {
+            Scanner testOut = new Scanner(words.toString());
+            //while(testOut.hasNext())
+            //System.out.println(testOut.next());
+            System.out.println(wordPositions.size() + " SSSSSSS");
+            System.out.println(wordPositions.get("blatant").size() + " NNNNNNN");
+            System.out.println(index.IDiterator + "DDDDDD");
+            System.out.println(wordPositions.get("blatant").size() + "ZZZZZZZZ");
+            System.out.println(index.IDToWordPositions.get(69).size() + "HHHHHHHHH");
+
+            System.out.println(index.IDToWords.get(69));
+
+
+        }
     }
 
     /**
@@ -404,18 +421,29 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         while (scanner.hasNext()) {
             String word = scanner.next();
 
+            if (currentURL.equals(targetURL))
+            {
+                //System.out.println(word);
+            }
+
             if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
                 toAdd.add(i);
                 wordPositions.put(word, toAdd);
+                if (currentURL.equals(targetURL))
+                System.out.println("C " + word);
             }
             else {
                 wordPositions.get(word).add(i);
+                if (currentURL.equals(targetURL))
+                System.out.println("D " + word);
+
             }
 
-            i += word.length();
+            i += word.length() + 1;
         }
-
+        if (currentURL.equals(targetURL))
+        System.out.println("EEE " + wordPositions.size());
         scanner.close();
     }
 }

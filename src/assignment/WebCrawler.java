@@ -75,10 +75,19 @@ public class WebCrawler {
             WebIndex index = (WebIndex) handler.getIndex();
 
             System.out.println(index.wordToID.size());
-            System.out.println(index.IDToWordPositions.size());
+            System.out.println(index.IDToWordPositions.size() + "AAAAAAAAAA");
+            System.out.println(index.IDToWordPositions.get(1).size() + "AAAAAAAAAA");
+
             System.out.println(index.IDtoPage.size());
             System.out.println(index.IDToWords.size());
             System.out.println(index.allURLS.size());
+
+
+            for (int i = 1; i < 92; i++)
+            {
+                System.err.println("Index" + i);
+                System.err.println(index.IDToWordPositions.get(i).size());
+            }
 
             handler.getIndex().save("index.db");
         } catch (Exception e) {
@@ -87,6 +96,7 @@ public class WebCrawler {
             e.printStackTrace();
             System.exit(1);
         }
+
     }
 
     public static URL getLastUrl() //**
