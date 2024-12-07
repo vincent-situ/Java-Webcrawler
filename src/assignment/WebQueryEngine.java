@@ -187,7 +187,7 @@ public class WebQueryEngine {
 
         TreeNode root = parseQuery(query);
         //TreeNode root = parseQuery(sb.toString());
-        System.out.println(query);
+        System.out.println(query + "IIIIIIIIIIII");
         //System.out.println(root.left);
         //System.out.println(root.right);
 
@@ -218,9 +218,10 @@ public class WebQueryEngine {
             return new HashSet<>();
         HashSet<Page> left = traverseNode(given.left);
         HashSet<Page> right = traverseNode(given.right);
-        System.out.println(given.data);
+        System.out.println(given.data + " EEEEEEEEEEE");
         //HashSet<Page> currentPages = new HashSet<>();
         if (isOperator(given.data.charAt(0))) {
+            System.out.println(given.data + "QQQQQQQQQQQQQQQ");
             // And operator
             if (given.data.charAt(0) == '&') {
                 if (left.size() < right.size()) {
@@ -236,13 +237,14 @@ public class WebQueryEngine {
             }
         } else {
             // Not query
+            System.out.println(given.data + "JJJJJJJJJJJ");
             if (given.data.charAt(0) == '!') {
                 HashSet<Page> allPages = new HashSet<>();
 
                 for (Integer id : idx.IDtoPage.keySet()) {
                     allPages.add(idx.IDtoPage.get(id));
                 }
-
+                System.out.println(allPages.size() + "JJJJJJJJJJJ");
                 if (given.data.charAt(1) == '"') // Not phrase query
                 {
                     String[] words = given.data.substring(2, given.data.length() - 1).split(" ");
@@ -250,38 +252,39 @@ public class WebQueryEngine {
                     HashSet<Integer> URLIDs = idx.wordToID.get(words[0]);
 
                     HashSet<Page> foundPages = new HashSet<>();
-                    if (URLIDs == null)
-                        return allPages;
-                    for (Integer currentID : URLIDs) {
-                        Page found = idx.IDtoPage.get(currentID);
-                        HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
-                        String wordList = idx.IDToWords.get(currentID);
-                        HashSet<Integer> actualPositions = wordPositions.get(words[0]);
+                    if (URLIDs != null) {
+                        for (Integer currentID : URLIDs) {
+                            Page found = idx.IDtoPage.get(currentID);
+                            HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
+                            String wordList = idx.IDToWords.get(currentID);
+                            HashSet<Integer> actualPositions = wordPositions.get(words[0]);
+                            if (actualPositions != null)
+                            {
+                                for (int position : actualPositions) {
+                                    boolean breaker = false;
+                                    Scanner wordChecker = new Scanner(wordList.substring(position));
+                                    System.out.println(position);
 
-                        if (actualPositions != null) {
-                            for (int position : actualPositions) {
-                                boolean breaker = false;
-                                Scanner wordChecker = new Scanner(wordList.substring(position));
-
-
-                                for (int i = 0; i < words.length; i++) {
-                                    if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
-                                        breaker = true;
-                                        break;
+                                    System.out.println(wordList.substring(position));
+                                    for (int i = 0; i < words.length; i++) {
+                                        if (!wordChecker.hasNext() || !(wordChecker.next().equals(words[i]))) {
+                                            breaker = true;
+                                            break;
+                                        }
                                     }
+
+                                    if (breaker) {
+                                        continue;
+                                    }
+
+                                    foundPages.add(found);
+                                    break;
+
                                 }
-
-
-                                if (breaker) {
-                                    continue;
-                                }
-
-                                foundPages.add(found);
-                                break;
-
                             }
-                        }
 
+
+                        }
                     }
 
                     allPages.removeAll(foundPages);
@@ -312,18 +315,10 @@ public class WebQueryEngine {
                 HashSet<Page> foundPages = new HashSet<>();
                 if (URLIDs != null) {
                     for (Integer currentID : URLIDs) {
-                        System.out.println(currentID + "GGGGGGGG");
                         Page found = idx.IDtoPage.get(currentID);
                         HashMap<String, HashSet<Integer>> wordPositions = idx.IDToWordPositions.get(currentID);
                         String wordList = idx.IDToWords.get(currentID);
-                        System.out.println(wordList);
-                        System.out.println(idx.IDToWordPositions.get(69).size());
-                        System.out.println(idx.IDToWords.get(69));
-                        System.out.println(wordPositions.size() + "SIZEEEEE");
-                        System.out.println(found.getURL().toString());
                         HashSet<Integer> actualPositions = wordPositions.get(words[0]);
-                        System.out.println(actualPositions.size());
-
                         if (actualPositions != null)
                         {
                             for (int position : actualPositions) {
@@ -720,6 +715,6 @@ public class WebQueryEngine {
     }
 
     private boolean isOperator(char c) {
-        return c == '(' || c == ')' || c == '!' || c == '&' || c == '|';
+        return c == '(' || c == ')'|| c == '&' || c == '|';
     }
 }
