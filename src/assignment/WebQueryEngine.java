@@ -457,6 +457,11 @@ public class WebQueryEngine {
                     positionOfQuery++;
                 }
 
+                // Single !
+                if (positionOfQuery >= stream.length() || isOperator(stream.charAt(positionOfQuery))) {
+                    return "!";
+                }
+
                 // Structure as in !"hello", otherwise just !hello
                 if (stream.charAt(positionOfQuery) == '"') {
                     currentWord.append(stream.charAt(positionOfQuery));
@@ -467,6 +472,7 @@ public class WebQueryEngine {
                     }
 
                     while (!(stream.charAt(positionOfQuery) == '"')) {
+
                         currentWord.append(stream.charAt(positionOfQuery));
                         positionOfQuery++;
 
@@ -490,6 +496,9 @@ public class WebQueryEngine {
                     }
                     currentWord.append('"');
                     positionOfQuery++;
+                } else if (stream.charAt(positionOfQuery) == '!'){
+                    System.out.println(positionOfQuery);
+                    return "!";
                 } else {
                     while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) != ' ') {
                         currentWord.append(stream.charAt(positionOfQuery));
@@ -655,18 +664,22 @@ public class WebQueryEngine {
             }
             if (query.charAt(i) == ')') {
                 parenthesisCount--;
-                if (parenthesisCount < 0) // When closing parenthesis before opening
+                if (parenthesisCount < 0) {// When closing parenthesis before opening
+                    System.err.println("Invalid Query: closing parenthesis behind opening parenthesis");
                     return false;
+                }
             }
         }
         // If unequal open/close parenthesis or unequal quotation marks
         if (parenthesisCount != 0 || quotationCount % 2 == 1) {
+            System.err.println("Invalid Query: parenthesis or quotations are wrong");
             return false;
         }
 
         // Must have correct parenthesis and quotation marks count
         int operatorCount = 0;
         int wordCount = 0;
+
         boolean isNotActive = false;
 
 
@@ -674,15 +687,25 @@ public class WebQueryEngine {
         positionOfQuery = 0;
         // & | ) ( "hello !hello hello
         String token = GetToken(query);
-
+        //System.out.println();
+        //System.out.println();
         while (token != null) {
-            if (token.length() == 1 && isOperator(token.charAt(0)))// length will never be null, checked before method call
+            System.out.println(token);
+            if (token.length() == 1 && ( token.charAt(0) == '|' || token.charAt(0) == '&' ))// length will never be null, checked before method call
             {
                 if (isNotActive) {
                     positionOfQuery = savedQueryIndex;
+                    System.err.println("Invalid Query: can not have operator directly after !");
                     return false; // can not have operator or ! directly after !
                 }
                 operatorCount++;
+            } else if (token.charAt(0) == '(' || token.charAt(0) == ')') {
+                if (isNotActive) {
+                    positionOfQuery = savedQueryIndex;
+                    System.err.println("Invalid Query: can not have operator directly after !");
+                    return false; // can not have operator or ! directly after !
+                }
+                parenthesisCount++;
             } else {
                 char firstChar = token.charAt(0);
                 if (firstChar == '"') {
@@ -690,6 +713,11 @@ public class WebQueryEngine {
                 } else if (firstChar == '!') { // He!!o will not be a word searched
 
                     if (token.length() == 1) {
+                        if (isNotActive) {
+                            positionOfQuery = savedQueryIndex;
+                            System.err.println("Invalid Query: can not have ! directly after !");
+                            return false; // can not have operator or ! directly after !
+                        }
                         isNotActive = true;
                     } else {
                         wordCount++;
@@ -703,7 +731,17 @@ public class WebQueryEngine {
             token = GetToken(query);
         }
         positionOfQuery = savedQueryIndex;
-        return operatorCount + 1 == wordCount;
+        if (wordCount == 1 && parenthesisCount == 2)
+        {
+            System.err.println("Invalid Query: can not have query of one word surrounded with parenthesis");
+            return false;
+        }
+        if (operatorCount + 1 == wordCount){
+            return true;
+        } else {
+            System.err.println("Invalid Query: operators (" + operatorCount + ") is not 1 less than words (" + wordCount + ") for query: " + query);
+            return false;
+        }
 
     }
 

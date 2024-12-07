@@ -200,18 +200,27 @@ public class WebQueryEngineTest {
         Assert.assertEquals(true, testEngine.validQuery("Hello"));
         Assert.assertEquals(true, testEngine.validQuery("\"Hello\""));
 
+        // Character mash
+        Assert.assertEquals(true, testEngine.validQuery("Hehd:''::??>><<asjidhj**-+kasdjias19028389235893465=-144-=12.,//..,/llo"));
+
         Assert.assertEquals(false, testEngine.validQuery("\"Hello"));
         Assert.assertEquals(false, testEngine.validQuery("Hello\""));
 
 
-        Assert.assertEquals(true, testEngine.validQuery("(Hello | Hello)"));
+        Assert.assertEquals(true, testEngine.validQuery("(Hello | hello)"));
+        Assert.assertEquals(true, testEngine.validQuery("((Hello | hello) | ((Hello | hello) | (Hello | ((Hello | hello) | (Hello | (Hello | hello))))))"));
+        Assert.assertEquals(false, testEngine.validQuery("((Hello | hello) | ((Hello | hello) | (Hello | (!(Hello | hello) | (Hello | (Hello | hello))))))"));
         Assert.assertEquals(true, testEngine.validQuery("  (    Hello    |   Hello)  "   ));
 
+        // Parenthesis tests
         Assert.assertEquals(false, testEngine.validQuery(")(Hello)"));
         Assert.assertEquals(false, testEngine.validQuery("(Hello"));
         Assert.assertEquals(false, testEngine.validQuery("Hello)"));
         Assert.assertEquals(false, testEngine.validQuery("(Hello)"));
+        Assert.assertEquals(false, testEngine.validQuery("    )(     great |     (     great |     !great   )   )    " ));
+        Assert.assertEquals(false, testEngine.validQuery("    (     !great |     (     !great |     !great  ( )   )    " ));
 
+        // Operator/word tests
         Assert.assertEquals(false, testEngine.validQuery("(Hello | Hello Hello)"));
         Assert.assertEquals(false, testEngine.validQuery("(Hello | |)"));
         Assert.assertEquals(false, testEngine.validQuery("(Hello & &)"));
@@ -219,6 +228,29 @@ public class WebQueryEngineTest {
         Assert.assertEquals(false, testEngine.validQuery("!Hello Hello"));
         Assert.assertEquals(false, testEngine.validQuery("!Hello Hello"));
         Assert.assertEquals(false, testEngine.validQuery("\"Hello\" Hello"));
+        Assert.assertEquals(false, testEngine.validQuery("!!"));
+        Assert.assertEquals(false, testEngine.validQuery("!(great | great)"));
+
+        // Series of valid queries with not operator
+        Assert.assertEquals(true, testEngine.validQuery("(great | !great)"));
+        Assert.assertEquals(true, testEngine.validQuery("(!great | !great)"));
+        Assert.assertEquals(true, testEngine.validQuery("    (     great |     !great   )    " ));
+        Assert.assertEquals(true, testEngine.validQuery("  (     !great   |    !great)   "));
+        Assert.assertEquals(true, testEngine.validQuery("    (     great |     (     great |     !great   )   )    " ));
+        Assert.assertEquals(true, testEngine.validQuery("    (     !great |     (     !great |     !great   )   )    " ));
+
+        // Series of false queries with not operator
+        Assert.assertEquals(false, testEngine.validQuery("!(Hello | hello)"));
+        Assert.assertEquals(false, testEngine.validQuery("(Hello !| hello)"));
+        //Assert.assertEquals(false, testEngine.validQuery("(Hello | hello!)")); no queries have punctuation afterwards
+        Assert.assertEquals(false, testEngine.validQuery("(!great !| !great)"));
+
+        Assert.assertEquals(true, testEngine.validQuery("(\"(Hello | hello)\" | ((Hello | hello) | (Hello | \"((Hello | hello) | (Hello | (Hello | hello)))\")))"));
+        Assert.assertEquals(true, testEngine.validQuery("(!\"(Hello | hello)\" | ((Hello | hello) | (Hello | \"((Hello | hello) | (Hello | (Hello | hello)))\")))"));
+        Assert.assertEquals(true, testEngine.validQuery("(!\"(Hello | hello)\" | ((Hello | hello) | (Hello | \"((Hello | hello) | (Hello | (Hello | hello)))\")))"));
+
+
+        Assert.assertEquals(false , testEngine.validQuery("(!\"(Hello | hello) | \"((Hello | hello) | (Hello | \"((Hello | hello) | (Hello | (Hello | hello)))\")))"));
 
     }
 
