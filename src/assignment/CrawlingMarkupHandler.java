@@ -82,7 +82,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * don't need those values. You can look at the documentation for the
      * superclass to see all of the handler methods.
      */
-
+    //long pageCount = 0;
+    boolean start = true;
+    long startTime = 0;
+    public int pageCount = 0;
     /**
      * Called when the parser first starts reading a document.
      *
@@ -91,11 +94,25 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where parsing starts
      */
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
-        stack = new Stack<>();
+        //stack = new Stack<>();
         allPictures = new ArrayList<>();
         words = new StringBuilder();
         wordPositions = new HashMap<>();
         currentFoundURLS = new HashSet<>();
+        pageCount++;
+        if (start)
+        {
+            start = false;
+            startTime = startTimeNanos;
+        }
+
+        //pageCount++;
+        //System.out.println(pageCount);
+
+        if (pageCount % 1000 == 0)
+        {
+            System.out.println(pageCount);
+        }
 
     }
 
@@ -113,6 +130,13 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         index.insertIDToWords(words.toString(), url);
         index.insertIDToWordPositions(wordPositions, url);
+
+        if (pageCount == 9300)
+        {
+            System.out.println("Indexing time: " + (endTimeNanos-startTime)/1000000000 + " seconds");
+            System.out.println("Target Goal: 5 seconds");
+            System.out.println("Pages found: " + pageCount);
+        }
     }
 
     /**
@@ -125,8 +149,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      */
     @Override
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-        stack.push(elementName);
+        elementName = elementName.toLowerCase();
+        //stack.push(elementName);
 
+        //System.out.println(elementName);
         if (attributes != null && ( attributes.containsKey("href") || attributes.containsKey("HREF"))) {
             if (elementName.equalsIgnoreCase("a")) {
                 String href;
@@ -137,13 +163,21 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     href = attributes.get("HREF");
                 }
 
+                // Illegal character ../../../../../external.html> ??
+                if (href.contains("mailto:") || href.contains("News:")|| href.contains("NEWS:")|| href.contains("news:")|| href.contains(">"))
+                {
+                    return;
+                }
+                //System.out.println(href);
                 if (href != null) {
                     try {
                         URI urli = URI.create(url.toString());
+                        //System.out.println(urli.toURL().toString());
                         URL foundURL = urli.resolve(href).normalize().toURL();
 
                         File f = new File(foundURL.getFile());
                         if(!f.exists()){
+                            System.err.println("File not found: " + f.getAbsolutePath());
                             return;
                         }
 
@@ -167,7 +201,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         }
     }
 
-
     /**
      * Called at the end of any tag.
      *
@@ -176,10 +209,10 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col         the column in the document where this element appears.
      */
     public void handleCloseElement(String elementName, int line, int col) {
-
-        if (!stack.isEmpty() && stack.peek().equals(elementName)) {
-            stack.pop();
-        }
+//        elementName = elementName.toLowerCase();
+//        if (!stack.isEmpty() && stack.peek().equals(elementName)) {
+//            stack.pop();
+//        }
     }
 
     /**
@@ -314,4 +347,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
 
         scanner.close();
     }
+
+
 }
