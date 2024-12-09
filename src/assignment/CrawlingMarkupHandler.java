@@ -57,6 +57,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * Sets the current URL being processed and updates the corresponding string representation.
      */
     public void setURL(URL url) {
+        if (url == null) {
+            System.err.println("URL is null");
+        }
         this.url = url;
 //        if (url != null) currentURL = url.toString();
     }
@@ -198,6 +201,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param length number of characters in ch
      */
     public void handleText(char ch[], int start, int length, int line, int col) {
+        if (ch == null) {
+            System.err.println("Null character array");
+        }
         StringBuilder sb = new StringBuilder();
         sb.append(ch, start, length);
         String input = sb.toString();

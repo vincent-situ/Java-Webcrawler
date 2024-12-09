@@ -658,7 +658,6 @@ public class WebQueryEngine {
 
         // Tokenize the query string and validate operators, parentheses, and tokens
         while (token != null) {
-            System.out.println(token);
             if (token.length() == 1 && (token.charAt(0) == '|' || token.charAt(0) == '&')) {
                 // Handle logical operators
                 if (isNotActive) {
