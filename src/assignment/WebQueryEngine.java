@@ -605,6 +605,7 @@ public class WebQueryEngine {
      * Validates a logical query string to ensure it adheres to syntax rules and logical structure
      */
     public boolean validQuery(String query) {
+
         int parenthesisCount = 0;
         int quotationCount = 0;
 

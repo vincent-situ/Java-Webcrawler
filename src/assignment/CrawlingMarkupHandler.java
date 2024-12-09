@@ -125,18 +125,28 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     @Override
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
         // Extract the href attribute value
-        if (attributes != null && (attributes.containsKey("href") || attributes.containsKey("HREF"))) {
-            if (elementName.equalsIgnoreCase("a")) {
-                String href;
-                if (attributes.containsKey("href")) {
-                    href = attributes.get("href");
-                } else {
-                    href = attributes.get("HREF");
+        if (elementName.equalsIgnoreCase("a")) {
+            if (attributes != null) {
+                String href = "";
+                for (String s: attributes.keySet()) {
+                    if (s.equalsIgnoreCase("href")) {
+                        href = attributes.get(s);
+                        break;
+                    }
                 }
 
                 // Ignore invalid or unwanted href formats
                 if (href.contains("mailto:") || href.contains("News:") || href.contains("NEWS:") || href.contains("news:") || href.contains(">")) {
                     return;
+                }
+
+                // Remove ? and #
+                if(href.contains("?")) {
+                    href = href.substring(0, href.indexOf("?") == -1 ? href.length() : href.indexOf("?"));
+                }
+
+                if(href.contains("#")) {
+                    href = href.substring(0, href.indexOf("#") == -1 ? href.length() : href.indexOf("#"));
                 }
 
                 if (href != null) {
@@ -162,7 +172,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                         System.err.println("Invalid URL found in <a> tag: " + href);
                     }
                 }
+
             }
+
         }
     }
 
@@ -189,6 +201,9 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         StringBuilder sb = new StringBuilder();
         sb.append(ch, start, length);
         String input = sb.toString();
+
+        // Remove all nbsp cases
+        input = input.replaceAll("&nbsp;", " ");
 
         sb = new StringBuilder();
 

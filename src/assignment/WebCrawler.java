@@ -48,7 +48,7 @@ public class WebCrawler {
         try {
             while (!remaining.isEmpty()) {
                 // Skip non-HTML URLs to ensure we only process relevant content
-                if (!remaining.peek().toString().endsWith("html")) {
+                if (!remaining.peek().toString().endsWith("html") && !remaining.peek().toString().endsWith("htm") && !remaining.peek().toString().endsWith("txt")) {
                     remaining.poll();
                     continue;
                 }
@@ -56,6 +56,8 @@ public class WebCrawler {
                 // Retrieve the next URL and set it for the handler
                 lastUrl = remaining.peek();
                 handler.setURL(lastUrl);
+
+//                System.out.println("Parsing " + lastUrl);
 
                 // Parse the content of the current URL using the parser
                 parser.parse(new InputStreamReader(remaining.poll().openStream()), handler);
@@ -67,6 +69,7 @@ public class WebCrawler {
                     }
                 }
             }
+
             // Save the index to the specified file after crawling is complete
             handler.getIndex().save("index.db");
         } catch (Exception e) {
