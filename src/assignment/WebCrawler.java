@@ -69,6 +69,9 @@ public class WebCrawler {
 
             }
 
+            System.out.println("Pages found: " + handler.pageCount);
+            //System.out.println("Open element calls: " + handler.openEleCalls);
+            //System.out.println("Handle text calls: " + handler.handleTextCalls);
             WebIndex index = (WebIndex) handler.getIndex();
             handler.getIndex().save("index.db");
         } catch (Exception e) {

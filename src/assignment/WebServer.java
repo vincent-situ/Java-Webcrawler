@@ -83,7 +83,7 @@ public class WebServer {
       allContent.append("<p>Here are the results of your query.<br> " +
         "Some browsers don't follow file:// links " +
         "for security reasons so you'll have to paste the link " +
-        "into the URL bar instead of clicking it.</p>");
+        "into the URL bar instead of clicking it.</p>" + "\n Your query had : " + results.size() + " results");
     } else {
       allContent.append("<p>Your query returned no results.</p>");
     }

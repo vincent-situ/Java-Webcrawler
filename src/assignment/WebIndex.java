@@ -59,6 +59,31 @@ public class WebIndex extends Index {
         else wordToID.get(word).add(pageID);
     }
 
+    public void insertWordsToID(String paragraph, URL url) {
+        Scanner scanner = new Scanner(paragraph);
+        String word = "";
+
+        int pageID = getID(url);
+        if (pageID == -1) {
+            insertIDToPage(url);
+            pageID = getID(url);
+        }
+
+        while (scanner.hasNext())
+        {
+            word = scanner.next();
+            if (!wordToID.containsKey(word)) {
+                HashSet<Integer> set = new HashSet<>();
+                set.add(pageID);
+                wordToID.put(word, set);
+            }
+            else wordToID.get(word).add(pageID);
+        }
+
+
+
+    }
+
     public void insertIDToWords(String allWords, URL url) {
         int pageID = getID(url);
         if (pageID == -1) {

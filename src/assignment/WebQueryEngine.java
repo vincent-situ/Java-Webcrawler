@@ -37,7 +37,7 @@ public class WebQueryEngine {
      * @return A collection of web pages satisfying the query.
      */
     public Collection<Page> query(String query) {
-
+        System.out.println("1 : " + query);
         resetPositionOfQuery();
         query = query.toLowerCase();
 
@@ -87,66 +87,133 @@ public class WebQueryEngine {
 
             return allURLS;
         }
-
+        System.out.println("2 : " + query);
         StringBuilder sb = new StringBuilder();
         sb.append(query.charAt(0));
+
+        boolean inQuotes = sb.charAt(0) == '"';
 
         for (int i = 1; i < query.length(); i++) {
             if (Character.isWhitespace(query.charAt(i)) && Character.isLetterOrDigit(query.charAt(i-1)) && Character.isLetterOrDigit(query.charAt(i+1))) {
                 sb.append(" ");
             }
             else if (Character.isWhitespace(query.charAt(i))) {
-
+                if (inQuotes) {
+                    sb.append(query.charAt(i));
+                }
             }
             else {
                 sb.append(query.charAt(i));
+            }
+            if (query.charAt(i) == '"') {
+                inQuotes = !inQuotes;
             }
         }
 
         query = sb.toString();
         sb = new StringBuilder();
 
-
+        System.out.println("3 : " + query);
         sb.append(query.charAt(0));
-        boolean inQuotes = sb.charAt(0) == '"';
+        inQuotes = sb.charAt(0) == '"';
         boolean twoWords = false;
+
+        // necessary to change    this this this    to  ((this&this)&this)
+        boolean addedAnd = false;
+        //boolean implicitAddedIsOnRight
+
         for (int i = 1; i < query.length(); i++) {
             if (!inQuotes) {
                 if (query.charAt(i - 1) == '"' && (query.charAt(i) == '(' || Character.isLetterOrDigit(query.charAt(i)))) {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+
+                    addedAnd = true;
                 }
 
                 if (query.charAt(i) == '"' && (query.charAt(i - 1) == ')' || Character.isLetterOrDigit(query.charAt(i-1)))) {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (Character.isLetterOrDigit(query.charAt(i-1)) && query.charAt(i) == '(') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (Character.isLetterOrDigit(query.charAt(i)) && query.charAt(i - 1) == ')') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (query.charAt(i - 1) == ')' && query.charAt(i) == '!') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (query.charAt(i - 1) == '"' && query.charAt(i) == '!') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (Character.isLetterOrDigit(query.charAt(i-1)) && query.charAt(i) == '!') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (query.charAt(i - 1) == '"' && query.charAt(i) == '"') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
                 }
 
                 if (query.charAt(i) == ' ') {
-                    sb.append("&");
+                    if (addedAnd){
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
                     twoWords = true;
+                    addedAnd = true;
                 }
             }
 
@@ -157,7 +224,16 @@ public class WebQueryEngine {
             if (query.charAt(i) == '"') {
                 inQuotes = !inQuotes;
             }
+            System.out.println("4 : " + sb.toString());
         }
+        if (addedAnd)
+        {
+            sb.insert(0, '(');
+            sb.append(")");
+        }
+
+        query = sb.toString();
+        System.out.println("4 : " + query);
 
         if (!validQuery(sb.toString()))
         {
@@ -170,8 +246,11 @@ public class WebQueryEngine {
 
             return allURLS;
         }
-        TreeNode root = parseQuery(sb.toString());
+        System.out.println("5 : " + query);
+
+        TreeNode root = parseQuery(query);
         foundURLS = traverseNode(root);
+        System.out.println(foundURLS.size());
         urls = foundURLS;
 
         return urls;
@@ -304,9 +383,9 @@ public class WebQueryEngine {
 
                 return foundPages;
 
-            } else {
+            } else { // Regular word
                 HashSet<Integer> URLIDs = idx.wordToID.get(given.data);
-
+                System.out.println(URLIDs.size());
                 HashSet<Page> foundPages = new HashSet<>();
                 if (URLIDs == null)
                     return foundPages;
@@ -480,6 +559,8 @@ public class WebQueryEngine {
     public TreeNode parseQuery(String query) {
 
         String t = GetToken(query);
+        System.out.println(query);
+        System.out.println(t);
         if (t.equals("(")) {
             TreeNode left = parseQuery(query);
             String op = GetToken(query);

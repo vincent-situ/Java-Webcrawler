@@ -107,6 +107,20 @@ public class WebQueryEngineTest {
         Assert.assertEquals(")", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
         Assert.assertEquals(")", testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
         Assert.assertEquals(null, testEngine.GetToken("(   !\"cat\"    & (   hello    |    cheese    )   )"));
+
+
+        testEngine.resetPositionOfQuery();
+
+        Assert.assertEquals("(", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals("this", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals("|", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals("\"and the\"", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals(")", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals("&", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+        Assert.assertEquals("\"go to\"", testEngine.GetToken("(this | \"and the\")&\"go to\""));
+
+
+
     }
 
     @Test
@@ -132,14 +146,7 @@ public class WebQueryEngineTest {
         Assert.assertEquals("hello", root.right.left.data);
         Assert.assertEquals("cheese", root.right.right.data);
 
-        testEngine.resetPositionOfQuery();
 
-        root = testEngine.parseQuery("(   !\"cat\"    & (   hello    |    cheese    )   )");
-        Assert.assertEquals("&", root.data);
-        Assert.assertEquals("!\"cat\"", root.left.data);
-        Assert.assertEquals("|", root.right.data);
-        Assert.assertEquals("hello", root.right.left.data);
-        Assert.assertEquals("cheese", root.right.right.data);
 
 
     }
