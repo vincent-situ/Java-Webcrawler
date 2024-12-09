@@ -50,7 +50,6 @@ public class WebQueryEngine {
             return allURLS;
 
         }
-
         // Trim and check for empty query string
         query = query.trim();
         if (query.isEmpty()) {
@@ -110,7 +109,6 @@ public class WebQueryEngine {
         sb = new StringBuilder();
         sb.append(query.charAt(0));
         inQuotes = sb.charAt(0) == '"';
-
         // Initialize logical operator handling flags
         boolean twoWords = false;
         boolean addedAnd = false;
@@ -143,6 +141,17 @@ public class WebQueryEngine {
 
                 // Handle transitions into a new logical AND when encountering '(' preceded by alphanumerics
                 if (Character.isLetterOrDigit(query.charAt(i - 1)) && query.charAt(i) == '(') {
+                    if (addedAnd) {
+                        sb.insert(0, '(');
+                        sb.append(")&");
+                    } else {
+                        sb.append('&');
+                    }
+                    addedAnd = true;
+                }
+
+                // Handle transitions into a new logical AND when encountering '(' preceded by alphanumerics
+                if (query.charAt(i - 1) == ')' && query.charAt(i) == '(') {
                     if (addedAnd) {
                         sb.insert(0, '(');
                         sb.append(")&");
@@ -268,7 +277,8 @@ public class WebQueryEngine {
         // If the node is null, return an empty set
         if (given == null)
             return new HashSet<>();
-
+        if (given.data == null)
+            return new HashSet<>();
         // Recursively traverse the left and right child nodes to collect results
         HashSet<Page> left = traverseNode(given.left);
         HashSet<Page> right = traverseNode(given.right);
@@ -539,7 +549,7 @@ public class WebQueryEngine {
                     return "!";
                 } else {
                     // Otherwise handle other text patterns until we reach a delimiter or space
-                    while (positionOfQuery < stream.length() && stream.charAt(positionOfQuery) != ' ') {
+                    while (!(positionOfQuery >= stream.length() || (stream.charAt(positionOfQuery) == ' ' || stream.charAt(positionOfQuery) == ')' || stream.charAt(positionOfQuery) == '!' ))) {
                         currentWord.append(stream.charAt(positionOfQuery));
                         positionOfQuery++;
                     }
@@ -577,6 +587,9 @@ public class WebQueryEngine {
         // Get the next token from the query string
         String t = GetToken(query);
 
+        if (t == null) {
+            return null;
+        }
         // Handle the case where the token is an opening parenthesis, indicating a subexpression
         if (t.equals("(")) {
             TreeNode left = parseQuery(query); // Recursively parse the left subtree
@@ -645,6 +658,7 @@ public class WebQueryEngine {
 
         // Tokenize the query string and validate operators, parentheses, and tokens
         while (token != null) {
+            System.out.println(token);
             if (token.length() == 1 && (token.charAt(0) == '|' || token.charAt(0) == '&')) {
                 // Handle logical operators
                 if (isNotActive) {

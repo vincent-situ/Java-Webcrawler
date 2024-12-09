@@ -259,6 +259,8 @@ public class WebQueryEngineTest {
 
         Assert.assertEquals(false , testEngine.validQuery("(!\"(Hello | hello) | \"((Hello | hello) | (Hello | \"((Hello | hello) | (Hello | (Hello | hello)))\")))"));
 
+        Assert.assertEquals(true , testEngine.validQuery("((((In & !Springfield) | (they're | eating)) & \"the dogs\") | (the & people)) (\"that came\" | !in)"));
+
     }
 
 }
