@@ -16,36 +16,31 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     private WebIndex index;
     private HashSet<URL> newURLs;
     private HashSet<URL> allURLS;
+    private boolean start = true;
+    private long startTime = 0;
+    public int pageCount = 0;
 
     // Instance variables for an individual website
-    private Stack<String> stack;
     private URL url;
-    //private HashSet<URL> currentFoundURLS;
-    //private ArrayList<String> allPictures;
-
     private StringBuilder words;
     private HashMap<String, HashSet<Integer>> wordPositions;
 
+//    Testing variables
+//    Vincent Laptop
+//    private String targetURL = "file://localhost/Users/joyce/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
+//    Marie Macbook
+//    private String targetURL = "file:///Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
+//    Vincent PC
+//    Superspoof
+//    private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
+//    rhf
+//    private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/rhf/www.netfunny.com/rhf/jokes/90q2/mud.html";
+//    private String currentURL = "";
 
-    // Testing variables // THESE TESTING COMMENTS LINES 30-41 CAN BE KEPT ***************************
-
-    // Vincent Laptop
-    //private String targetURL = "file://localhost/Users/joyce/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
-    // Marie Macbook
-    //private String targetURL = "file:/Users/mariecho/Downloads/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0031.html";
-    // Vincent PC
-    // Superspoof
-    //private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/superspoof/www.superspoof.com/news/story-0002.html";
-    // rhf
-    private String targetURL = "file://localhost/Users/vince/314h-prog7-prog7group5/rhf/www.netfunny.com/rhf/jokes/90q2/mud.html";
-    private String currentURL = "";
-
+    // Constructor initializes the web index, URL sets, and text processing structures
     public CrawlingMarkupHandler() {
-        stack = new Stack<>();
         index = new WebIndex();
         allURLS = new HashSet<>();
-        //allPictures = new ArrayList<>();
-        //currentFoundURLS = new HashSet<>();
         wordPositions = new HashMap<>();
         words = new StringBuilder();
         newURLs = new HashSet<>();
@@ -58,10 +53,12 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         return index;
     }
 
+    /**
+     * Sets the current URL being processed and updates the corresponding string representation.
+     */
     public void setURL(URL url) {
         this.url = url;
-        if (url != null)
-            currentURL = url.toString();
+//        if (url != null) currentURL = url.toString();
     }
 
     /**
@@ -77,19 +74,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
     }
 
     /**
-     * These are some of the methods from AbstractSimpleMarkupHandler.
-     * All of its method implementations are NoOps, so we've added some things
-     * to do; please remove all the extra printing before you turn in your code.
-     *
-     * Note: each of these methods defines a line and col param, but you probably
-     * don't need those values. You can look at the documentation for the
-     * superclass to see all of the handler methods.
-     */
-    //long pageCount = 0;
-    boolean start = true;
-    long startTime = 0;
-    public int pageCount = 0;
-    /**
      * Called when the parser first starts reading a document.
      *
      * @param startTimeNanos the current time (in nanoseconds) when parsing starts
@@ -97,25 +81,14 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where parsing starts
      */
     public void handleDocumentStart(long startTimeNanos, int line, int col) {
-        //stack = new Stack<>();
-        //allPictures = new ArrayList<>();
         words = new StringBuilder();
         wordPositions = new HashMap<>();
-        //currentFoundURLS = new HashSet<>();
-        //pageCount++;
-        if (start)
-        {
+        if (start) {
             start = false;
             startTime = startTimeNanos;
         }
 
         pageCount++;
-        //System.out.println(pageCount);
-
-        if (pageCount % 1000 == 0)
-        {
-            System.out.println(pageCount);
-        }
 
     }
 
@@ -129,29 +102,18 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col            the column of the document where the parsing ends
      */
     public void handleDocumentEnd(long endTimeNanos, long totalTimeNanos, int line, int col) {
-        findWordPos();
+        findWordPos(); // Identify word positions in the document
 
-//        System.err.println(words.toString());
-//        System.out.println(wordPositions.size());
+        // Update the index with words and their positions
         index.insertIDToWords(words.toString(), url);
         index.insertIDToWordPositions(wordPositions, url);
 
-        if (currentURL.equals(targetURL))
-        {
-            System.err.println(words.toString());
-            System.out.println(wordPositions.size());
-        }
-
-        if (pageCount == 9300)
-        {
-            System.out.println("Indexing time: " + (endTimeNanos-startTime)/1000000000 + " seconds");
-            //System.out.println("Target Goal: 5 seconds");
-
+        // Log parsing duration for a specific page count
+        if (pageCount == 9300) {
+            System.out.println("Indexing time: " + (endTimeNanos - startTime) / 1000000000 + " seconds");
         }
     }
 
-    //public long openEleCalls = 0;
-    //public long handleTextCalls = 0;
     /**
      * Called at the start of any tag.
      *
@@ -162,12 +124,8 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      */
     @Override
     public void handleOpenElement(String elementName, Map<String, String> attributes, int line, int col) {
-        //elementName = elementName.toLowerCase();
-        //stack.push(elementName);
-
-        //System.out.println(elementName);
-        if (attributes != null && ( attributes.containsKey("href") || attributes.containsKey("HREF"))) {
-            //openEleCalls++;
+        // Extract the href attribute value
+        if (attributes != null && (attributes.containsKey("href") || attributes.containsKey("HREF"))) {
             if (elementName.equalsIgnoreCase("a")) {
                 String href;
                 if (attributes.containsKey("href")) {
@@ -176,41 +134,35 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
                     href = attributes.get("HREF");
                 }
 
-                // Illegal character ../../../../../external.html> ??
+                // Ignore invalid or unwanted href formats
                 if (href.contains("mailto:") || href.contains("News:") || href.contains("NEWS:") || href.contains("news:") || href.contains(">")) {
                     return;
                 }
-                //System.out.println(href);
+
                 if (href != null) {
                     try {
+                        // Resolve and normalize the found URL
                         URI urli = URI.create(url.toString());
-                        //System.out.println(urli.toURL().toString());
                         URL foundURL = urli.resolve(href).normalize().toURL();
 
+                        // Check if the URL points to an existing file
                         File f = new File(foundURL.getFile());
                         if (!f.exists()) {
                             System.err.println("File not found: " + f.getAbsolutePath());
                             return;
                         }
 
+                        // Add the URL to the appropriate sets if it's new
                         if (!allURLS.contains(foundURL)) {
-                            //currentFoundURLS.add(foundURL);
                             allURLS.add(foundURL);
                             newURLs.add(foundURL);
                         }
-
 
                     } catch (MalformedURLException e) {
                         System.err.println("Invalid URL found in <a> tag: " + href);
                     }
                 }
             }
-//            } else if (elementName.equalsIgnoreCase("img")) {
-//                String src = attributes.get("src");
-//                if (src != null) {
-//                    //allPictures.add(src);
-//                }
-//            }
         }
     }
 
@@ -222,10 +174,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
      * @param col         the column in the document where this element appears.
      */
     public void handleCloseElement(String elementName, int line, int col) {
-//        elementName = elementName.toLowerCase();
-//        if (!stack.isEmpty() && stack.peek().equals(elementName)) {
-//            stack.pop();
-//        }
     }
 
     /**
@@ -243,7 +191,6 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         String input = sb.toString();
 
         sb = new StringBuilder();
-        //handleTextCalls++;
 
         boolean inWord = false;
 
@@ -292,48 +239,28 @@ public class CrawlingMarkupHandler extends AbstractSimpleMarkupHandler {
         words.append(sb);
     }
 
-
-
-
-
-
-
-
-
-    private static final String PUNCTUATION_CHARS = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
-    // Helper method for handleText
-    private static boolean crawlingIsPunctuation(char ch) {
-        return PUNCTUATION_CHARS.indexOf(ch) >= 0 || Character.getType(ch) == Character.OTHER_PUNCTUATION;
-    }
-
+    /**
+     * Identifies and records positions of each word in the current document.
+     */
     private void findWordPos() {
         int i = 0;
-        Scanner scanner = new Scanner(words.toString());
+        Scanner scanner = new Scanner(words.toString()); // Scanner to tokenize the entire text string into words
         index.insertWordsToID(words.toString(), url);
 
         while (scanner.hasNext()) {
-            String word = scanner.next();
+            String word = scanner.next(); // Extract the next word from the scanner
 
-
-
-//            if (currentURL.equals(targetURL))
-//            {
-//                System.err.println(i);
-//            }
+            // If the word does not already exist in the wordPositions map, create a new entry
             if (!wordPositions.containsKey(word)) {
                 HashSet<Integer> toAdd = new HashSet<>();
                 toAdd.add(i);
                 wordPositions.put(word, toAdd);
-            }
-            else {
+            } else { // If the word already exists in the index
                 wordPositions.get(word).add(i);
             }
 
-            i += word.length() + 1;
+            i += word.length() + 1; // Update the index position
         }
-
         scanner.close();
     }
-
-
 }
