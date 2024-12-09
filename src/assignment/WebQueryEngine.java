@@ -6,8 +6,6 @@ import java.util.*;
 /**
  * A query engine which holds an underlying web index and can answer textual queries with a
  * collection of relevant pages.
- * <p>
- * TODO: Implement this!
  */
 public class WebQueryEngine {
 
